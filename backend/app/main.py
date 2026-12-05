@@ -4,13 +4,16 @@ import logging
 import re
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from manavein.importer import rebuild_catalog
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import storage
+from . import auth, storage
 
+log = logging.getLogger('manavein')
 logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(name)s: %(message)s')
 
 CSP = (
@@ -43,6 +46,28 @@ async def security_headers(request, call_next):
     resp.headers['X-Content-Type-Options'] = 'nosniff'
     resp.headers['Referrer-Policy'] = 'same-origin'
     return resp
+
+
+def reset_state() -> None:
+    auth.reset()
+
+
+@app.exception_handler(StarletteHTTPException)
+async def http_error(request, exc):
+    # Plain sentence for the client; anything without one gets a generic message.
+    msg = exc.detail if isinstance(exc.detail, str) and exc.status_code != 404 else 'Not found.'
+    return JSONResponse({'error': msg}, status_code=exc.status_code)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request, exc):
+    log.info('validation error on %s: %s', request.url.path, exc.errors())
+    return JSONResponse({'error': 'Some fields are missing or invalid.'}, status_code=422)
+
+
+@app.post('/api/auth/check', dependencies=[Depends(auth.require_team)])
+def auth_check():
+    return {'ok': True}
 
 
 @app.get('/catalog.json')
