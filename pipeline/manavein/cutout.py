@@ -1,7 +1,10 @@
 """Step 3B: arm-only cut-out from a phone photo with two taps (elbow, fist). Ported from reference/pipeline/0_cutout.py.
 Output is re-encoded by OpenCV, so no EXIF (location, device) is carried over."""
-import sys, numpy as np, cv2
+import cv2
+import numpy as np
 from scipy import ndimage as nd
+
+
 def cutout(path, seed_xy, out, size=1024, fist_xy=None):
     bgr = cv2.imread(path); H, W = bgr.shape[:2]
     ycc = cv2.cvtColor(bgr, cv2.COLOR_BGR2YCrCb); Y, Cr, Cb = [ycc[..., i].astype(int) for i in range(3)]

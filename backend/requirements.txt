@@ -1,0 +1,11 @@
+-r ../pipeline/requirements.txt
+fastapi==0.165.2
+uvicorn[standard]==0.55.0
+python-multipart==0.0.34
+httpx==0.29.0
+pillow==13.0.0
+pillow_heif==1.9.0
+python-dotenv==1.2.4
+# dev
+pytest==9.2.0
+ruff==0.17.6

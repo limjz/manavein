@@ -1,7 +1,15 @@
 """Manual import (plan step 4A): GLB -> trace -> vein map -> sites -> site/models/<id>/ + catalog.json."""
-import datetime as dt, json, re, shutil
+
+import datetime as dt
+import json
+import re
+import shutil
 from pathlib import Path
-import cv2, numpy as np, trimesh
+
+import cv2
+import numpy as np
+import trimesh
+
 from . import trace
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -22,15 +30,31 @@ def next_id(models=SITE / 'models'):
 
 
 def thumbnail(img, mask, size=480):
-    ys, xs = np.where(mask); crop = img[ys.min():ys.max()+1, xs.min():xs.max()+1]
-    S = int(max(crop.shape[:2]) * 1.06); sq = np.full((S, S, 3), 255, np.uint8)
-    oy, ox = (S-crop.shape[0])//2, (S-crop.shape[1])//2; sq[oy:oy+crop.shape[0], ox:ox+crop.shape[1]] = crop
+    ys, xs = np.where(mask)
+    crop = img[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1]
+    S = int(max(crop.shape[:2]) * 1.06)
+    sq = np.full((S, S, 3), 255, np.uint8)
+    oy, ox = (S - crop.shape[0]) // 2, (S - crop.shape[1]) // 2
+    sq[oy : oy + crop.shape[0], ox : ox + crop.shape[1]] = crop
     return cv2.resize(sq, (size, size), interpolation=cv2.INTER_AREA)
 
 
-def import_glb(glb, arm_id=None, title=None, desc='', side='unknown', difficulty='unrated', consent='',
-               notes='', vein_signal=None, site=SITE, private=PRIVATE, log=print):
-    glb = Path(glb); site = Path(site)
+def import_glb(
+    glb,
+    arm_id=None,
+    title=None,
+    desc='',
+    side='unknown',
+    difficulty='unrated',
+    consent='',
+    notes='',
+    vein_signal=None,
+    site=SITE,
+    private=PRIVATE,
+    log=print,
+):
+    glb = Path(glb)
+    site = Path(site)
     arm_id = arm_id or next_id(site / 'models')
     g = list(trimesh.load(glb).geometry.values())[0]
     if not hasattr(g.visual, 'material') or g.visual.material.baseColorTexture is None:
@@ -43,35 +67,64 @@ def import_glb(glb, arm_id=None, title=None, desc='', side='unknown', difficulty
     keep, segments = trace.trace(R)
     log(f'{arm_id}: {segments} vein segments, {int(keep.sum())} px')
     S = trace.auto_sites(R, keep)
-    if S['missing']: log(f'{arm_id}: no vein in band for site(s) {", ".join(S["missing"])} -- left out')
+    if S['missing']:
+        log(f'{arm_id}: no vein in band for site(s) {", ".join(S["missing"])} -- left out')
 
-    out = site / 'models' / arm_id; out.mkdir(parents=True, exist_ok=True)
+    out = site / 'models' / arm_id
+    out.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(glb, out / 'model.glb')
     cv2.imwrite(str(out / 'veinmap.jpg'), trace.bake(trace.texture_bgr(g), R['uv'], keep), [cv2.IMWRITE_JPEG_QUALITY, 88])
     cv2.imwrite(str(out / 'thumb.jpg'), thumbnail(R['img'], R['mask']), [cv2.IMWRITE_JPEG_QUALITY, 85])
-    dbg = Path(private) / arm_id; dbg.mkdir(parents=True, exist_ok=True)   # review images stay off the site
+    dbg = Path(private) / arm_id
+    dbg.mkdir(parents=True, exist_ok=True)  # review images stay off the site
     cv2.imwrite(str(dbg / 'auto_sites.jpg'), cv2.resize(S['debug'], (800, 800)))
 
     today = dt.date.today()
     meta = {
-        'id': arm_id, 'title': title or arm_id.replace('arm-', 'Arm '), 'desc': desc,
-        'created': today.isoformat(), 'arm_side': side, 'tourniquet': True, 'fist': True,
-        'difficulty': difficulty, 'status': 'ready' if segments else 'none',
-        'views_used': ['front'], 'hi3d_model_type': 'flash', 'cutout_method': 'skin-grabcut-v1',
+        'id': arm_id,
+        'title': title or arm_id.replace('arm-', 'Arm '),
+        'desc': desc,
+        'created': today.isoformat(),
+        'arm_side': side,
+        'tourniquet': True,
+        'fist': True,
+        'difficulty': difficulty,
+        'status': 'ready' if segments else 'none',
+        'views_used': ['front'],
+        'hi3d_model_type': 'flash',
+        'cutout_method': 'skin-grabcut-v1',
         'coverage': {'front': 'photo', 'left': 'generated', 'right': 'generated', 'back': 'generated'},
-        'vein_signal': vein_signal, 'segments': segments,
-        'elbow_y': S['elbowY'], 'wrist_y': S['wristY'], 'vein_points': S['veins'],
-        'model': 'model.glb', 'veinmap': 'veinmap.jpg', 'thumb': 'thumb.jpg',
-        'sites': [{'key': k, 'position': p, 'normal': n, 'zone': SITE_INFO[k][0], 'verdict': SITE_INFO[k][1],
-                   'label': SITE_INFO[k][2]} for k, (p, n) in sorted(S['sites'].items())],
+        'vein_signal': vein_signal,
+        'segments': segments,
+        'elbow_y': S['elbowY'],
+        'wrist_y': S['wristY'],
+        'vein_points': S['veins'],
+        'model': 'model.glb',
+        'veinmap': 'veinmap.jpg',
+        'thumb': 'thumb.jpg',
+        'sites': [
+            {'key': k, 'position': p, 'normal': n, 'zone': SITE_INFO[k][0], 'verdict': SITE_INFO[k][1], 'label': SITE_INFO[k][2]}
+            for k, (p, n) in sorted(S['sites'].items())
+        ],
         'missing_sites': S['missing'],
-        'palpation_checked': False, 'notes': notes,
+        'palpation_checked': False,
+        'notes': notes,
     }
     (out / 'meta.json').write_text(dump_meta(meta), encoding='utf-8')
-    (dbg / 'consent.json').write_text(json.dumps({   # private only: the public site never sees consent details
-        'arm_id': arm_id, 'volunteer_code': consent, 'version': 'v1.0', 'date': today.isoformat(),
-        'provider': 'hi3d.ai (Math Magic, China)', 'photos_deleted_by': (today + dt.timedelta(days=30)).isoformat()},
-        indent=1), encoding='utf-8')
+    (dbg / 'consent.json').write_text(
+        json.dumps(
+            {  # private only: the public site never sees consent details
+                'arm_id': arm_id,
+                'volunteer_code': consent,
+                'version': 'v1.0',
+                'date': today.isoformat(),
+                'provider': 'hi3d.ai (Math Magic, China)',
+                'photos_deleted_by': (today + dt.timedelta(days=30)).isoformat(),
+            },
+            indent=1,
+        ),
+        encoding='utf-8',
+    )
     rebuild_catalog(site)
     log(f'{arm_id}: wrote {out}; review {dbg / "auto_sites.jpg"}')
     return meta
@@ -87,7 +140,8 @@ SUMMARY = ('id', 'title', 'desc', 'difficulty', 'status', 'arm_side', 'created',
 
 def rebuild_catalog(site=SITE):
     """catalog.json = summaries of every site/models/*/meta.json (re-run after hand-editing a meta.json)."""
-    site = Path(site); arms = []
+    site = Path(site)
+    arms = []
     for p in sorted((site / 'models').glob('*/meta.json')):
         m = json.loads(p.read_text(encoding='utf-8'))
         arms.append({**{k: m.get(k) for k in SUMMARY}, 'thumb': f'models/{m["id"]}/{m["thumb"]}'})

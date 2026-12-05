@@ -1,10 +1,11 @@
 """Vein trace on a 3D arm model (plan steps 6-7). Ported from reference/pipeline/1_render_front.py,
 2_trace_bake.py and 3_auto_sites.py; the algorithms are unchanged, only file I/O became function arguments.
 Assumes the model is upright (elbow at top, fist at bottom) with the scanned side facing +z."""
-import numpy as np, cv2
-from skimage.filters import frangi, apply_hysteresis_threshold
-from skimage.morphology import skeletonize
+import cv2
+import numpy as np
+from skimage.filters import apply_hysteresis_threshold, frangi
 from skimage.measure import label
+from skimage.morphology import skeletonize
 
 VEIN_BGR = (210, 120, 20)
 
