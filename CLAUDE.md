@@ -1,6 +1,6 @@
 # CLAUDE.md — ManaVein
 
-Rules for Claude Code when working in this repo. Read this file first, then `docs/PLAN.md` for the product, workflow and algorithms.
+Rules for Claude Code when working in this repo. Current state: `docs/NOW.md` (printed at session start; keep it updated, max 40 lines). Read this file first, then `docs/PLAN.md` for the product, workflow and algorithms.
 If this file and PLAN.md disagree, **this file wins** for how to work. PLAN.md wins for what to build.
 
 ## What we are building
