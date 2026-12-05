@@ -4,6 +4,7 @@ import datetime as dt
 import json
 import re
 import secrets
+import shutil
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Form, HTTPException, UploadFile
@@ -30,6 +31,26 @@ def edit_overview(arm_id: str, ov: Overview):
     rebuild_catalog(site=storage.root())
     storage.audit('edit', arm_id, fields=sorted(changes))
     return meta
+
+
+@router.delete('/api/arms/{arm_id}')
+def delete_arm(arm_id: str):
+    """Removes the arm, its private consent folder and its source photo/GLB. Audit keeps no personal data."""
+    arm = storage.models_dir() / arm_id
+    if not ARM_ID.fullmatch(arm_id) or not arm.is_dir():
+        raise HTTPException(404)
+    priv = storage.private_dir().resolve()
+    consent = priv / arm_id / 'consent.json'
+    if consent.is_file():
+        src = json.loads(consent.read_text(encoding='utf-8')).get('source')
+        target = (priv / src).resolve() if src else priv
+        if target != priv and target.is_relative_to(priv):
+            shutil.rmtree(target) if target.is_dir() else target.unlink(missing_ok=True)
+    shutil.rmtree(arm)
+    shutil.rmtree(priv / arm_id, ignore_errors=True)
+    rebuild_catalog(site=storage.root())
+    storage.audit('delete', arm_id)
+    return {'deleted': arm_id}
 
 
 @router.post('/api/arms/upload', dependencies=[Depends(auth.rate_limit('upload', 3))])
@@ -63,6 +84,7 @@ async def upload_glb(
         'version': 'v1.0',
         'date': dt.date.today().isoformat(),
         'provider': PROVIDER + ' (made on the website)',
+        'source': f'uploads/{path.name}',
     }
 
     def work(step):

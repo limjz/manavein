@@ -139,6 +139,7 @@ dialog h2{font-size:1.1rem;margin-bottom:8px}
 .honesty{font-size:.85rem;color:var(--muted);margin:10px 0 0}
 .choice{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-weight:400}
 .choice input{margin-top:4px}
+.btn.danger{color:var(--bad);border-color:var(--bad);margin-top:12px}
 </style>
 </head>
 <body>
@@ -156,6 +157,15 @@ dialog h2{font-size:1.1rem;margin-bottom:8px}
     <h2 id="pass-title">Lecturer mode</h2>
     <div><label for="pass-in">Team passcode</label><input id="pass-in" type="password" autocomplete="current-password" required><div class="err" id="pass-err"></div></div>
     <div class="row"><button class="btn primary" type="submit">Unlock</button><button class="btn" type="button" id="pass-cancel">Cancel</button></div>
+  </form>
+</dialog>
+
+<dialog id="del-dlg" aria-labelledby="del-title">
+  <form id="del-form" class="form" style="border:0;padding:0">
+    <h2 id="del-title">Delete <span id="del-name"></span>?</h2>
+    <p style="margin:0">This removes the 3D model, vein map, consent record and source photo or GLB. It cannot be undone.</p>
+    <div class="row"><button class="btn danger" type="submit">Delete</button><button class="btn" type="button" id="del-cancel">Cancel</button></div>
+    <div class="err" id="del-err"></div>
   </form>
 </dialog>
 
@@ -198,6 +208,7 @@ dialog h2{font-size:1.1rem;margin-bottom:8px}
           <div class="err" id="edit-err"></div></form>
         <div class="sites" id="s-sites"></div>
         <p class="honesty" id="s-honest"></p>
+        <button class="btn danger lect hidden" id="b-del" type="button">Delete this arm</button>
       </section>
     </div>
   </div>

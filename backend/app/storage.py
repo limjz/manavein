@@ -29,10 +29,15 @@ def private_dir() -> Path:
 
 
 def seed_from_repo() -> None:
-    """Copy the arms shipped in the repo onto the volume once; the volume is the source of truth after that."""
+    """Copy the arms shipped in the repo onto the volume once; the volume is the source of truth after that
+    (so a deleted sample arm does not come back on restart)."""
+    marker = root() / '.seeded'
+    if marker.exists():
+        return
     for d in (REPO / 'site' / 'models').iterdir():
         if d.is_dir() and not (models_dir() / d.name).exists():
             shutil.copytree(d, models_dir() / d.name)
+    marker.touch()
 
 
 def audit(action: str, target: str, who: str = 'team', **extra) -> None:
