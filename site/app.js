@@ -212,6 +212,7 @@ function renderArm(m) {
   const front = m.coverage && m.coverage.front === 'photo' ? 'Front from photo, other sides AI-generated' : 'All sides AI-generated';
   $('s-honest').textContent = `${front} · ${m.palpation_checked ? 'Checked by palpation' : 'Not yet checked by palpation'} · ${m.segments} vein segments traced`;
   show($('b-edit'), app.role === 'lecturer');
+  show($('b-del'), app.role === 'lecturer');
   if (app.role !== 'lecturer') closeEdit();
 }
 
@@ -237,6 +238,23 @@ $('edit-form').addEventListener('submit', async (e) => {
     renderArm(app.arm);
   } catch (err) {
     $('edit-err').textContent = err.message;
+  }
+});
+
+$('b-del').addEventListener('click', () => {
+  $('del-name').textContent = app.arm.title || app.arm.id;
+  $('del-err').textContent = '';
+  $('del-dlg').showModal();
+});
+$('del-cancel').addEventListener('click', () => $('del-dlg').close());
+$('del-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    await api(`/api/arms/${app.arm.id}`, { method: 'DELETE' });
+    $('del-dlg').close();
+    location.hash = '#catalog';
+  } catch (err) {
+    $('del-err').textContent = err.message;
   }
 });
 
