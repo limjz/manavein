@@ -11,3 +11,5 @@ One line per decision not settled by PLAN.md.
 - 2026-12-05: Pipeline modules collapsed to `trace.py` (render + trace + bake + sites), `cutout.py`, `importer.py`, `__main__.py` (CLI). quality/normalize come later.
 - 2026-12-05: `catalog.json` holds summaries only; the arm page fetches `models/<id>/meta.json`. Debug images (trace, sites) go to `private/<id>/`, never to `site/`.
 - 2026-12-05: Imported arms get status "ready" when at least one vein is traced, "none" otherwise; the lecturer edits `meta.json` to change it.
+- 2026-12-05: Site stays one hash-routed `site/index.html` (#catalog, #arm-<id>, #upload) like the prototype, instead of separate index/arm/capture pages.
+- 2026-12-05: "Upload GLB" and "Delete" on the static site act on this browser visit only (no backend); real import/deletion is done with the laptop pipeline. The page says so.

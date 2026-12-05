@@ -70,10 +70,15 @@ def import_glb(glb, arm_id=None, title=None, desc='', side='unknown', difficulty
                     'photos_deleted_by': (today + dt.timedelta(days=30)).isoformat()},
         'palpation_checked': False, 'notes': notes,
     }
-    (out / 'meta.json').write_text(json.dumps(meta, indent=1), encoding='utf-8')
+    (out / 'meta.json').write_text(dump_meta(meta), encoding='utf-8')
     rebuild_catalog(site)
     log(f'{arm_id}: wrote {out}; review {dbg / "auto_sites.jpg"}')
     return meta
+
+
+def dump_meta(meta):
+    """Indented JSON, but each [x, y, z] on one line so sites stay easy to edit by hand."""
+    return re.sub(r'\[\s+([-\d.e,\s]+?)\s+\]', lambda m: '[' + re.sub(r'\s+', ' ', m.group(1)) + ']', json.dumps(meta, indent=1))
 
 
 SUMMARY = ('id', 'title', 'desc', 'difficulty', 'status', 'arm_side', 'created', 'segments')
