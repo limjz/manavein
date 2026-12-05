@@ -522,13 +522,6 @@
   }
  ],
  "missing_sites": [],
- "consent_code": "V-004",
- "consent": {
-  "version": "v1.0",
-  "date": "2026-12-05",
-  "provider": "hi3d.ai (Math Magic, China)",
-  "photos_deleted_by": "2027-01-04"
- },
  "palpation_checked": false,
  "notes": "Start here. Ask students to follow the main vein down from the elbow and find where it splits before choosing a site."
 }

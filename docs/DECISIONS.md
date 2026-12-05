@@ -13,3 +13,6 @@ One line per decision not settled by PLAN.md.
 - 2026-12-05: Imported arms get status "ready" when at least one vein is traced, "none" otherwise; the lecturer edits `meta.json` to change it.
 - 2026-12-05: Site stays one hash-routed `site/index.html` (#catalog, #arm-<id>, #upload) like the prototype, instead of separate index/arm/capture pages.
 - 2026-12-05: "Upload GLB" and "Delete" on the static site act on this browser visit only (no backend); real import/deletion is done with the laptop pipeline. The page says so.
+- 2026-12-05: Arm 04 volunteer (a teammate) consented to having the arm model on a public web page (confirmed by owner in chat). Get the same explicit "public page" consent for every new volunteer.
+- 2026-12-05: Consent details (volunteer code, consent date/version, photo deletion date) moved out of public `meta.json` into `private/<arm-id>/consent.json` (gitignored). Older commits of `meta.json` on feature branches still contain the volunteer codes V-001/V-004 (pseudonyms, private repo).
+- 2026-12-05: Login/access control is open, tracked in `Pending/login.md` (recommended: Cloudflare Access in front of the site).

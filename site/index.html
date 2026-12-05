@@ -234,10 +234,10 @@ textarea{width:100%;min-height:76px;font:inherit;font-size:.92rem;padding:8px 10
     m.sites.forEach(function(s){spots[s.key]=[s.position.join(' '),s.normal.join(' ')]});
     Object.keys(COV).forEach(function(k){cov[COV[k]]=m.coverage[k]==='photo'?'photo':'gen'});
     var sig=m.vein_signal==null?'Not measured':m.vein_signal+(m.vein_signal>=25?' (passes gate ≈ 25)':' (below gate ≈ 25)');
-    Object.assign(a,{title:m.title,desc:m.desc,difficulty:m.difficulty,status:m.status,side:cap(m.arm_side),date:m.created,code:m.consent_code||'Not recorded',by:'ManaVein team',
+    Object.assign(a,{title:m.title,desc:m.desc,difficulty:m.difficulty,status:m.status,side:cap(m.arm_side),date:m.created,code:'Kept private',by:'ManaVein team',
       source:'Photo cut-out + hi3d.ai '+(m.hi3d_model_type==='flash'?'Flash':m.hi3d_model_type)+' ('+m.views_used.length+' view)',tourniquet:m.tourniquet?'Yes':'No',fist:m.fist?'Yes':'No',views:m.views_used.length+' ('+m.views_used.join(', ')+')',
       cov:cov,signal:sig,traced:m.segments+' segments',sites:m.sites.map(function(s){return [s.key,s.label,s.verdict]}),missing:m.missing_sites||[],
-      palp:!!m.palpation_checked,notes:m.notes||'',consent:{code:m.consent_code||'Not recorded',version:m.consent.version,date:m.consent.date,provider:m.consent.provider,photosDeleted:'By '+m.consent.photos_deleted_by},
+      palp:!!m.palpation_checked,notes:m.notes||'',consent:null,
       glb:base+m.model,veinTex:base+m.veinmap,spots:spots,elbowY:m.elbow_y,wristY:m.wrist_y,veins:m.vein_points,full:true});
     if(saved[a.id]){a.palp=!!saved[a.id].palp;if(saved[a.id].notes)a.notes=saved[a.id].notes;}}
   function loadErr(t){var g=$('grid');if(g){g.innerHTML='';g.appendChild(el('p','lockmsg',t));}}
@@ -282,7 +282,8 @@ textarea{width:100%;min-height:76px;font:inherit;font-size:.92rem;padding:8px 10
     (a.missing||[]).forEach(function(k){var r=el('div','site');r.appendChild(el('code',null,k));r.appendChild(el('span','lockmsg','No traced vein in this band, so no site was placed.'));s.appendChild(r);});
     var pc=$('palp');pc.checked=a.palp;pc.disabled=role!=='lecturer';$('palp-lock').classList.toggle('hidden',role==='lecturer');
     $('notes-view').textContent=a.notes;$('notes-edit').value=a.notes;$('notes-view').classList.toggle('hidden',role==='lecturer');$('notes-edit').classList.toggle('hidden',role!=='lecturer');
-    dl('s-consent',[['Consent code',a.consent.code],['Form version',a.consent.version],['Consent date',a.consent.date],['3D provider',a.consent.provider],['Original photos deleted',a.consent.photosDeleted]]);
+    if(!a.consent)dl('s-consent',[['Consent record','Kept off the public site, on the team laptop only (private/'+a.id+'/consent.json)'],['3D provider','hi3d.ai (Math Magic, China)']]);
+    else dl('s-consent',[['Consent code',a.consent.code],['Form version',a.consent.version],['Consent date',a.consent.date],['3D provider',a.consent.provider],['Original photos deleted',a.consent.photosDeleted]]);
     $('del-confirm').classList.add('hidden');
   }
   $('palp').addEventListener('change',function(){if(cur&&role==='lecturer'){cur.palp=this.checked;persist();}});

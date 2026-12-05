@@ -65,12 +65,13 @@ def import_glb(glb, arm_id=None, title=None, desc='', side='unknown', difficulty
         'sites': [{'key': k, 'position': p, 'normal': n, 'zone': SITE_INFO[k][0], 'verdict': SITE_INFO[k][1],
                    'label': SITE_INFO[k][2]} for k, (p, n) in sorted(S['sites'].items())],
         'missing_sites': S['missing'],
-        'consent_code': consent,
-        'consent': {'version': 'v1.0', 'date': today.isoformat(), 'provider': 'hi3d.ai (Math Magic, China)',
-                    'photos_deleted_by': (today + dt.timedelta(days=30)).isoformat()},
         'palpation_checked': False, 'notes': notes,
     }
     (out / 'meta.json').write_text(dump_meta(meta), encoding='utf-8')
+    (dbg / 'consent.json').write_text(json.dumps({   # private only: the public site never sees consent details
+        'arm_id': arm_id, 'volunteer_code': consent, 'version': 'v1.0', 'date': today.isoformat(),
+        'provider': 'hi3d.ai (Math Magic, China)', 'photos_deleted_by': (today + dt.timedelta(days=30)).isoformat()},
+        indent=1), encoding='utf-8')
     rebuild_catalog(site)
     log(f'{arm_id}: wrote {out}; review {dbg / "auto_sites.jpg"}')
     return meta

@@ -530,13 +530,6 @@
   }
  ],
  "missing_sites": [],
- "consent_code": "V-001",
- "consent": {
-  "version": "v1.0",
-  "date": "2026-12-05",
-  "provider": "hi3d.ai (Math Magic, China)",
-  "photos_deleted_by": "2027-01-04"
- },
  "palpation_checked": false,
  "notes": "Use for the step-by-step lesson. Ask students to follow the long vein from the elbow before choosing a site."
 }
