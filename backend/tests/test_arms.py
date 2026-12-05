@@ -94,3 +94,33 @@ def test_upload_demo_glb(client):
         15,
         False,
     )
+
+
+def test_delete_requires_passcode(client):
+    assert client.delete('/api/arms/arm-04').status_code == 401
+
+
+def test_delete_unknown(client):
+    assert client.delete('/api/arms/arm-99', headers=PASS).status_code == 404
+
+
+def test_delete_uploaded_removes_everything(client):
+    from backend.app import storage
+
+    j = wait(client, upload(client, (REPO / 'samples' / 'demo_arm.glb').read_bytes()).json()['job_id'])
+    arm = j['arm_id']
+    assert list((storage.private_dir() / 'uploads').iterdir())
+    assert client.delete(f'/api/arms/{arm}', headers=PASS).status_code == 200
+    assert client.get(f'/models/{arm}/meta.json').status_code == 404
+    assert arm not in {a['id'] for a in client.get('/catalog.json').json()['arms']}
+    assert not (storage.private_dir() / arm).exists()
+    assert not list((storage.private_dir() / 'uploads').iterdir())
+    assert 'V-006' not in (storage.root() / 'audit.log').read_text().splitlines()[-1]
+
+
+def test_deleted_seed_arm_stays_deleted(client):
+    from backend.app import storage
+
+    assert client.delete('/api/arms/arm-04', headers=PASS).status_code == 200
+    storage.seed_from_repo()  # what a restart does
+    assert not (storage.models_dir() / 'arm-04').exists()

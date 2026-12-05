@@ -117,6 +117,10 @@ textarea{width:100%;min-height:76px;font:inherit;font-size:.92rem;padding:8px 10
 
 /* lecturer additions */
 dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:18px 20px;max-width:380px;width:92vw}
+dialog[open]{position:fixed;inset:0;margin:auto;height:fit-content}
+.pw{position:relative}.pw input{width:100%;padding-right:44px}
+.eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--muted);padding:6px;cursor:pointer;border-radius:6px;display:flex}
+.eye:hover{color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.45)}
 dialog h2{font-size:1.1rem;margin-bottom:8px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -138,12 +142,13 @@ dialog h2{font-size:1.1rem;margin-bottom:8px}
 .choice{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-weight:400}
 .choice input{margin-top:4px}
 .icon-btn{display:inline-flex;align-items:center;gap:6px}
+.btn.danger{color:var(--bad);border-color:var(--bad);margin-top:12px}
 </style>
 </head>
 <body>
 <header class="top"><div class="in">
   <a class="brand" href="#catalog"><i></i>ManaVein</a>
-  <nav class="nav"><a href="#catalog" id="nav-cat">Catalog</a><a href="#capture" id="nav-cap" class="lect hidden">Capture new arm</a><a href="#upload" id="nav-up" class="lect hidden">Upload GLB</a></nav>
+  <nav class="nav"><a href="#catalog" id="nav-cat">Catalog</a></nav>
   <div class="role" role="group" aria-label="View as">
     <button type="button" id="r-stu" aria-pressed="true">Student</button><button type="button" id="r-lec" aria-pressed="false">Lecturer</button>
   </div>
@@ -152,8 +157,17 @@ dialog h2{font-size:1.1rem;margin-bottom:8px}
 <dialog id="pass-dlg" aria-labelledby="pass-title">
   <form id="pass-form" class="form" style="border:0;padding:0" novalidate>
     <h2 id="pass-title">Lecturer mode</h2>
-    <div><label for="pass-in">Team passcode</label><input id="pass-in" type="password" autocomplete="current-password" required><div class="err" id="pass-err"></div></div>
+    <div><label for="pass-in">Team passcode</label><div class="pw"><input id="pass-in" type="password" autocomplete="current-password" required><button type="button" id="pass-eye" class="eye" aria-label="Show passcode" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/><line id="eye-slash" x1="3" y1="3" x2="21" y2="21" class="hidden"/></svg></button></div><div class="err" id="pass-err"></div></div>
     <div class="row"><button class="btn primary" type="submit">Unlock</button><button class="btn" type="button" id="pass-cancel">Cancel</button></div>
+  </form>
+</dialog>
+
+<dialog id="del-dlg" aria-labelledby="del-title">
+  <form id="del-form" class="form" style="border:0;padding:0">
+    <h2 id="del-title">Delete <span id="del-name"></span>?</h2>
+    <p style="margin:0">This removes the 3D model, vein map, consent record and source photo or GLB. It cannot be undone.</p>
+    <div class="row"><button class="btn danger" type="submit">Delete</button><button class="btn" type="button" id="del-cancel">Cancel</button></div>
+    <div class="err" id="del-err"></div>
   </form>
 </dialog>
 
@@ -196,6 +210,7 @@ dialog h2{font-size:1.1rem;margin-bottom:8px}
           <div class="err" id="edit-err"></div></form>
         <div class="sites" id="s-sites"></div>
         <p class="honesty" id="s-honest"></p>
+        <button class="btn danger lect hidden" id="b-del" type="button">Delete this arm</button>
       </section>
     </div>
   </div>

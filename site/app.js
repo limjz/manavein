@@ -53,7 +53,17 @@ $('r-lec').addEventListener('click', () => {
   if (app.role === 'lecturer') return;
   $('pass-err').textContent = '';
   $('pass-in').value = '';
+  $('pass-in').type = 'password';
+  $('pass-eye').setAttribute('aria-pressed', 'false');
+  $('eye-slash').classList.add('hidden');
   $('pass-dlg').showModal();
+});
+$('pass-eye').addEventListener('click', () => {
+  const show = $('pass-in').type === 'password';
+  $('pass-in').type = show ? 'text' : 'password';
+  $('pass-eye').setAttribute('aria-pressed', String(show));
+  $('pass-eye').setAttribute('aria-label', show ? 'Hide passcode' : 'Show passcode');
+  $('eye-slash').classList.toggle('hidden', !show);
 });
 $('pass-cancel').addEventListener('click', () => $('pass-dlg').close());
 $('pass-form').addEventListener('submit', async (e) => {
@@ -212,6 +222,7 @@ function renderArm(m) {
   const front = m.coverage && m.coverage.front === 'photo' ? 'Front from photo, other sides AI-generated' : 'All sides AI-generated';
   $('s-honest').textContent = `${front} · ${m.palpation_checked ? 'Checked by palpation' : 'Not yet checked by palpation'} · ${m.segments} vein segments traced`;
   show($('b-edit'), app.role === 'lecturer');
+  show($('b-del'), app.role === 'lecturer');
   if (app.role !== 'lecturer') closeEdit();
 }
 
@@ -237,6 +248,23 @@ $('edit-form').addEventListener('submit', async (e) => {
     renderArm(app.arm);
   } catch (err) {
     $('edit-err').textContent = err.message;
+  }
+});
+
+$('b-del').addEventListener('click', () => {
+  $('del-name').textContent = app.arm.title || app.arm.id;
+  $('del-err').textContent = '';
+  $('del-dlg').showModal();
+});
+$('del-cancel').addEventListener('click', () => $('del-dlg').close());
+$('del-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    await api(`/api/arms/${app.arm.id}`, { method: 'DELETE' });
+    $('del-dlg').close();
+    location.hash = '#catalog';
+  } catch (err) {
+    $('del-err').textContent = err.message;
   }
 });
 
@@ -560,8 +588,6 @@ function route() {
   const h = location.hash.replace('#', '') || 'catalog';
   ['catalog', 'arm', 'capture', 'upload'].forEach((p) => show($('page-' + p), false));
   $('nav-cat').classList.toggle('on', h === 'catalog');
-  $('nav-cap').classList.toggle('on', h === 'capture');
-  $('nav-up').classList.toggle('on', h === 'upload');
   clearPin();
   app.placing = false;
   showSites(false);

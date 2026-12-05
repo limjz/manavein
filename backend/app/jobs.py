@@ -101,7 +101,12 @@ def generate(req: GenerateRequest):
         step('tracing veins')
         model_type = f'{s.hi3d_model}/{s.hi3d_resolution}' if req.real else 'mock'
         return import_with(
-            glb, req.overview, vein_signal=vein_signal, sample=not req.real, model_type=model_type, consent_record=cap['consent']
+            glb,
+            req.overview,
+            vein_signal=vein_signal,
+            sample=not req.real,
+            model_type=model_type,
+            consent_record={**cap['consent'], 'source': cap['dir'].relative_to(storage.private_dir()).as_posix()},
         )
 
     return {'job_id': start(work)}
