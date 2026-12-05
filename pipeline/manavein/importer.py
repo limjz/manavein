@@ -66,6 +66,10 @@ def import_glb(
     g = list(trimesh.load(glb).geometry.values())[0]
     if not hasattr(g.visual, 'material') or g.visual.material.baseColorTexture is None:
         raise ValueError(f'{glb}: no colour texture, cannot bake a vein map')
+    if len(g.vertices) > 3_000_000:
+        raise ValueError(f'{glb.name}: {len(g.vertices)} vertices, too many (max 3,000,000)')
+    if max(g.visual.material.baseColorTexture.size) > 8192:
+        raise ValueError(f'{glb.name}: texture larger than 8192 px')
     if len(g.faces) < 20_000:
         raise ValueError(f'{glb}: only {len(g.faces)} faces (< 20k), model too coarse')
 
