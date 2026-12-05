@@ -143,7 +143,7 @@ dialog h2{font-size:1.1rem;margin-bottom:8px}
 .choice input{margin-top:4px}
 .req{color:var(--bad);font-weight:600}
 .req-note{margin:0;font-size:.82rem;color:var(--muted)}
-.example{margin:0}.example svg{width:100%;max-width:420px;display:block;border-radius:10px}
+.example{margin:0}.example img{width:100%;max-width:420px;height:auto;display:block;border-radius:10px}
 .example figcaption{font-size:.85rem;color:var(--muted);margin-top:6px}
 dialog.cam{max-width:720px}
 .cam video{width:100%;border-radius:8px;background:#000;display:block;margin:8px 0}
@@ -259,19 +259,8 @@ dialog.cam{max-width:720px}
       <li><label><input type="checkbox"> <span>Watches and jewellery removed.</span></label></li>
     </ul>
     <figure class="example">
-      <svg viewBox="0 0 320 240" role="img" aria-labelledby="ex-cap">
-        <rect x="0" y="0" width="320" height="240" rx="10" fill="#2b2f36"/>
-        <g fill="#ffd54a" stroke="#ffd54a"><circle cx="160" cy="22" r="9"/><line x1="160" y1="36" x2="160" y2="52" stroke-width="2"/><line x1="140" y1="32" x2="132" y2="44" stroke-width="2"/><line x1="180" y1="32" x2="188" y2="44" stroke-width="2"/></g>
-        <path d="M60 112 Q60 88 92 90 L238 98 Q256 100 256 120 Q256 140 238 142 L92 150 Q60 152 60 128 Z" fill="#d9a07f"/>
-        <circle cx="268" cy="120" r="24" fill="#d9a07f"/>
-        <rect x="70" y="86" width="16" height="68" rx="4" fill="#3a7bd5"/>
-        <path d="M110 112 C150 108 190 120 236 114 M140 122 C170 132 200 128 236 126" stroke="#9c6a59" stroke-width="3" fill="none"/>
-        <g font-family="system-ui,sans-serif" font-size="11" fill="#fff">
-          <text x="176" y="26">light from above</text><text x="56" y="176">tourniquet</text>
-          <text x="118" y="176">inner elbow</text><text x="250" y="166">fist</text><text x="12" y="228">plain dark cloth</text>
-        </g>
-      </svg>
-      <figcaption id="ex-cap">Example: phone held straight above the inner arm, whole forearm in frame.</figcaption>
+      <img src="example-setup.jpg" width="1200" height="904" loading="lazy" alt="Inner forearm on a dark cloth, blue tourniquet above the elbow, fist made, raised veins visible">
+      <figcaption>Example (AI-generated image): tourniquet above the elbow, fist made, plain dark cloth, whole forearm in frame. Take yours with the phone held straight above the arm.</figcaption>
     </figure>
     <div class="err" id="guide-err"></div>
     <div class="row"><button class="btn" type="button" data-back="1">Back</button><button class="btn primary" type="submit">Next</button></div>
