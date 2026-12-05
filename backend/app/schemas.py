@@ -1,5 +1,6 @@
 from typing import Literal
 
+from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -13,6 +14,12 @@ class Overview(BaseModel):
     arm_side: Literal['left', 'right', 'unknown'] | None = None
     difficulty: Literal['easy', 'medium', 'hard', 'unrated'] | None = None
     palpation_checked: bool | None = None
+
+
+def require_side(ov: Overview) -> None:
+    """New arms must say left or right: without it cephalic and basilic cannot be told apart."""
+    if ov.arm_side not in ('left', 'right'):
+        raise HTTPException(422, 'Choose the left or right arm.')
 
 
 class GenerateRequest(BaseModel):

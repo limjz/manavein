@@ -18,7 +18,8 @@ Max 40 lines. Current state only. Printed into Claude's context at session start
 
 ## Doing
 
-- Nothing in progress.
+- `feature/vein-names` (not yet committed): named veins, required arm side + thumb marker, new site texts,
+  pin feedback without mm, 60 s tourniquet timer, training disclaimer on the arm page.
 
 ## Next
 
@@ -32,4 +33,6 @@ Max 40 lines. Current state only. Printed into Claude's context at session start
 
 ## Known gaps
 
+- Live Arm 01/04 on the Railway volume keep the old data (no vein names) until deleted and re-uploaded.
+- Vein names are position estimates; not checked by palpation.
 - 30-day original-photo deletion job not built. Jobs are in memory (restart loses a running job).

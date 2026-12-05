@@ -198,6 +198,16 @@ dialog.cam{max-width:720px}
 .armside .sites{margin-top:0}
 .armacts{border-top:1px solid var(--line);padding-top:14px}
 .armacts .btn.danger{margin-top:0}
+.disclaimer{margin-top:28px;border-top:1px solid var(--line);padding-top:14px;text-align:center;font-weight:700}
+.mark{font:700 .74rem var(--body);background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:2px 7px;border-radius:6px;white-space:nowrap;pointer-events:none}
+.mark.vein{border-color:var(--vein);color:var(--vein)}
+.mark.to-left{translate:-52% 0}.mark.to-right{translate:60% 0}.mark.to-up{translate:0 -130%}.mark.to-down{translate:45% 130%}
+.mark:not([data-visible]){opacity:.25}
+.tq{position:sticky;top:0;z-index:5;max-width:760px;margin-bottom:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--warn-bg);border:1px solid var(--warn);border-radius:10px;padding:10px 14px}
+.tq p{margin:0;flex:1;font-weight:700}
+.tq b{font:700 1.4rem var(--mono);font-variant-numeric:tabular-nums}
+.tq.release{background:var(--bad-bg);border-color:var(--bad)}
+@media (max-width:560px){.mark{font-size:.66rem;padding:1px 4px}}
 @media (max-width:860px){.armgrid{grid-template-columns:1fr}.stage model-viewer{height:60vh}}
 </style>
 </head>
@@ -283,14 +293,19 @@ dialog.cam{max-width:720px}
         <div class="err" id="edit-err"></div></form>
       <h2 class="side-h">Practice sites</h2>
       <div class="sites" id="s-sites"></div>
+      <h2 class="side-h">Named veins</h2>
+      <div class="sites" id="s-veins"></div>
+      <p class="honesty" id="s-side"></p>
       <div class="row lect hidden armacts"><button class="btn" id="b-edit" type="button">Edit overview</button><button class="btn danger" id="b-del" type="button">Delete this arm</button></div>
     </aside>
   </div>
+  <footer class="disclaimer">For training only. Not for guiding needles on patients.</footer>
 </section>
 
 <section id="page-capture" class="hidden wiz">
   <a class="back" href="#catalog">&larr; Back to catalog</a>
   <div class="head"><div><h1>Capture</h1><p>One front photo becomes a 3D model with a vein map.</p></div></div>
+  <div class="tq hidden" id="tq"><p id="tq-msg" role="status"></p><b id="tq-time" aria-hidden="true"></b><button class="btn hidden" type="button" id="tq-again">Tourniquet on again: start 60 s</button></div>
   <form class="form" id="cap-1" novalidate>
     <div class="step-head">Step 1 of 6 · Consent</div>
     <p class="req-note"><span class="req">*</span> Required</p>
@@ -311,7 +326,7 @@ dialog.cam{max-width:720px}
     <div class="step-head">Step 2 of 6 · Set up the photo</div>
     <p class="req-note"><span class="req">*</span> Tick every item</p>
     <ul class="checklist" id="guide">
-      <li><label><input type="checkbox"> <span>Tourniquet on, about 7.5–10 cm above the elbow; fist made; arm resting 30–60 s.</span></label></li>
+      <li><label><input type="checkbox"> <span>Ready to put the tourniquet on about 7.5–10 cm above the elbow and make a fist. Photo within 60 s.</span></label></li>
       <li><label><input type="checkbox"> <span>Arm on a plain, dark, matte cloth (no wood, no patterns).</span></label></li>
       <li><label><input type="checkbox"> <span>Light from above (ceiling light or lamp over the arm). No flash.</span></label></li>
       <li><label><input type="checkbox"> <span>Phone held straight above the inner arm.</span></label></li>
@@ -323,7 +338,7 @@ dialog.cam{max-width:720px}
       <figcaption>Example (AI-generated image): tourniquet above the elbow, fist made, plain dark cloth, whole forearm in frame. Take yours with the phone held straight above the arm.</figcaption>
     </figure>
     <div class="err" id="guide-err"></div>
-    <div class="row"><button class="btn" type="button" data-back="1">Back</button><button class="btn primary" type="submit">Next</button></div>
+    <div class="row"><button class="btn" type="button" data-back="1">Back</button><button class="btn primary" type="submit">Tourniquet on: start 60 s</button></div>
   </form>
 
   <form class="form hidden" id="cap-3" novalidate>

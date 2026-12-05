@@ -3,7 +3,7 @@
  "title": "Arm 01: tourniquet, clear forearm veins",
  "desc": "Good beginner arm. A long vein runs from the inner elbow down the forearm, with branches near the elbow.",
  "created": "2026-12-05",
- "arm_side": "unknown",
+ "arm_side": "left",
  "tourniquet": true,
  "fist": true,
  "difficulty": "easy",
@@ -501,16 +501,20 @@
    "position": [-0.0968, 0.2077, -0.0308],
    "normal": [-0.592, 0.123, 0.796],
    "zone": "inner_elbow",
-   "verdict": "good",
-   "label": "Inner elbow, main vein"
+   "verdict": "possible",
+   "label": "Inner elbow: median antebrachial vein",
+   "segment": 5,
+   "vessel": "median_antebrachial"
   },
   {
    "key": "B",
    "position": [-0.1106, 0.2765, -0.0458],
    "normal": [-0.778, -0.076, 0.623],
    "zone": "inner_elbow",
-   "verdict": "acceptable",
-   "label": "Inner elbow, side vein"
+   "verdict": "last choice",
+   "label": "Inner elbow: basilic vein",
+   "segment": 1,
+   "vessel": "basilic"
   },
   {
    "key": "C",
@@ -518,7 +522,9 @@
    "normal": [-0.076, -0.016, 0.997],
    "zone": "forearm",
    "verdict": "possible",
-   "label": "Mid forearm"
+   "label": "Mid forearm: median antebrachial vein",
+   "segment": 5,
+   "vessel": "median_antebrachial"
   },
   {
    "key": "D",
@@ -526,10 +532,157 @@
    "normal": [0.194, -0.076, 0.978],
    "zone": "near_wrist",
    "verdict": "avoid",
-   "label": "Lower forearm, near the wrist"
+   "label": "Lower forearm, near the wrist: median antebrachial vein",
+   "segment": 5,
+   "vessel": "median_antebrachial"
   }
  ],
  "missing_sites": [],
  "palpation_checked": false,
- "notes": "Use for the step-by-step lesson. Ask students to follow the long vein from the elbow before choosing a site."
+ "notes": "Use for the step-by-step lesson. Ask students to follow the long vein from the elbow before choosing a site.",
+ "vein_segments": [
+  {
+   "id": 1,
+   "off": -0.68,
+   "band": 0.16,
+   "angle": 22,
+   "length": 105,
+   "anchor": [-0.1187, 0.2959, -0.0542],
+   "normal": [-0.857, -0.135, 0.498],
+   "name": "basilic"
+  },
+  {
+   "id": 2,
+   "off": -0.19,
+   "band": 0.27,
+   "angle": 23,
+   "length": 66,
+   "anchor": [-0.0831, 0.2302, -0.0237],
+   "normal": [-0.364, 0.146, 0.92],
+   "name": "median_cubital"
+  },
+  {
+   "id": 3,
+   "off": -0.64,
+   "band": 0.31,
+   "angle": 2,
+   "length": 81,
+   "anchor": [-0.1175, 0.2096, -0.0451],
+   "normal": [-0.612, 0.177, 0.771],
+   "name": "basilic"
+  },
+  {
+   "id": 4,
+   "off": -0.81,
+   "band": 0.32,
+   "angle": 0,
+   "length": 71,
+   "anchor": [-0.1312, 0.2027, -0.0577],
+   "normal": [-0.792, 0.094, 0.604],
+   "name": "basilic"
+  },
+  {
+   "id": 5,
+   "off": -0.14,
+   "band": 0.56,
+   "angle": 21,
+   "length": 508,
+   "anchor": [-0.0587, 0.0639, 0.0082],
+   "normal": [-0.152, 0.057, 0.987],
+   "name": "median_antebrachial"
+  },
+  {
+   "id": 6,
+   "off": 0.1,
+   "band": 0.42,
+   "angle": 23,
+   "length": 155,
+   "anchor": [-0.0493, 0.1471, -0.001],
+   "normal": [-0.111, 0.174, 0.978],
+   "name": "median_antebrachial"
+  },
+  {
+   "id": 7,
+   "off": -0.77,
+   "band": 0.67,
+   "angle": 23,
+   "length": 162,
+   "anchor": [-0.0849, 0.0033, -0.0291],
+   "normal": [-0.801, -0.293, 0.522],
+   "name": "basilic"
+  },
+  {
+   "id": 8,
+   "off": 0.1,
+   "band": 0.92,
+   "angle": 18,
+   "length": 322,
+   "anchor": [0.017, -0.1462, -0.0042],
+   "normal": [0.309, 0.132, 0.942],
+   "name": null
+  },
+  {
+   "id": 9,
+   "off": -0.59,
+   "band": 0.9,
+   "angle": 27,
+   "length": 91,
+   "anchor": [-0.0312, -0.1293, -0.0108],
+   "normal": [-0.549, -0.134, 0.825],
+   "name": null
+  },
+  {
+   "id": 10,
+   "off": -0.22,
+   "band": 0.97,
+   "angle": 18,
+   "length": 225,
+   "anchor": [0.0032, -0.1774, -0.0013],
+   "normal": [-0.106, 0.114, 0.988],
+   "name": null
+  },
+  {
+   "id": 11,
+   "off": -0.5,
+   "band": 1.03,
+   "angle": 17,
+   "length": 79,
+   "anchor": [-0.0074, -0.2062, -0.0058],
+   "normal": [-0.244, 0.11, 0.964],
+   "name": null
+  }
+ ],
+ "edges": {
+  "view_left": {
+   "position": [-0.0906, -0.0036, -0.0456],
+   "normal": [-0.881, -0.305, 0.361]
+  },
+  "view_right": {
+   "position": [0.0326, -0.0036, -0.0286],
+   "normal": [0.844, 0.123, 0.522]
+  }
+ },
+ "vessels": [
+  {
+   "name": "median_cubital",
+   "label": "Median cubital vein",
+   "anchor": [-0.0831, 0.2302, -0.0237],
+   "normal": [-0.364, 0.146, 0.92],
+   "segments": 1
+  },
+  {
+   "name": "basilic",
+   "label": "Basilic vein",
+   "anchor": [-0.0849, 0.0033, -0.0291],
+   "normal": [-0.801, -0.293, 0.522],
+   "segments": 4
+  },
+  {
+   "name": "median_antebrachial",
+   "label": "Median antebrachial vein",
+   "anchor": [-0.0587, 0.0639, 0.0082],
+   "normal": [-0.152, 0.057, 0.987],
+   "segments": 2
+  }
+ ]
 }

@@ -18,11 +18,64 @@ SITE = ROOT / 'site'
 PRIVATE = ROOT / 'private'
 
 SITE_INFO = {  # key: (zone, verdict, label)
-    'A': ('inner_elbow', 'good', 'Inner elbow, main vein'),
-    'B': ('inner_elbow', 'acceptable', 'Inner elbow, side vein'),
+    'A': ('inner_elbow', 'possible', 'Inner elbow'),
+    'B': ('inner_elbow', 'possible', 'Inner elbow'),
     'C': ('forearm', 'possible', 'Mid forearm'),
     'D': ('near_wrist', 'avoid', 'Lower forearm, near the wrist'),
 }
+
+
+VESSELS = {  # name: (order, label)
+    'median_cubital': (0, 'Median cubital vein'),
+    'cephalic': (1, 'Cephalic vein'),
+    'basilic': (2, 'Basilic vein'),
+    'median_antebrachial': (3, 'Median antebrachial vein'),
+}
+THUMB = {'left': 1, 'right': -1}  # arm side -> sign of `off` on the thumb side (inner arm facing the viewer, elbow up)
+ELBOW_VERDICT = {'median_cubital': 'good', 'cephalic': 'acceptable', 'basilic': 'last choice'}
+
+
+def name_segment(seg, arm_side):
+    """Name one traced segment from its position only. Returns None when position does not settle it."""
+    thumb = THUMB.get(arm_side)
+    off, band = seg['off'], seg['band']
+    if band > 0.8:  # traces at the wrist are likely tendons (PLAN section 2)
+        return None
+    # median cubital: crosses the elbow from the thumb side (lower end) up towards the little-finger side
+    if thumb and band < 0.35 and abs(off) <= 0.5 and seg['angle'] * thumb > 20:
+        return 'median_cubital'
+    if abs(off) > 0.25:
+        if not thumb:
+            return None  # cephalic and basilic cannot be told apart without the arm side
+        return 'cephalic' if off * thumb > 0 else 'basilic'
+    return 'median_antebrachial' if 0.35 <= band else None
+
+
+def apply_names(meta):
+    """(Re)names segments, groups them into vessels and updates sites A and B. Needs meta['vein_segments']."""
+    segments = meta.get('vein_segments')
+    if segments is None:
+        return meta  # arm imported before veins were named
+    for seg in segments:
+        seg['name'] = name_segment(seg, meta['arm_side'])
+    vessels = []
+    for name, (_, label) in sorted(VESSELS.items(), key=lambda v: v[1][0]):
+        parts = [s for s in segments if s['name'] == name]
+        if parts:
+            main = max(parts, key=lambda s: s['length'])
+            vessels.append(
+                {'name': name, 'label': label, 'anchor': main['anchor'], 'normal': main['normal'], 'segments': len(parts)}
+            )
+    meta['vessels'] = vessels
+    by_id = {s['id']: s['name'] for s in segments}
+    for site in meta['sites']:
+        name = by_id.get(site.get('segment'))
+        site['vessel'] = name
+        zone_label = SITE_INFO[site['key']][2]
+        site['label'] = f'{zone_label}: {VESSELS[name][1].lower()}' if name else f'{zone_label}: vein not named'
+        if site['key'] in 'AB':
+            site['verdict'] = ELBOW_VERDICT.get(name, 'possible')
+    return meta
 
 
 def next_id(models=SITE / 'models'):
@@ -116,17 +169,28 @@ def import_glb(
         'elbow_y': S['elbowY'],
         'wrist_y': S['wristY'],
         'vein_points': S['veins'],
+        'vein_segments': S['segments'],
+        'edges': S['edges'],
         'model': 'model.glb',
         'veinmap': 'veinmap.jpg',
         'thumb': 'thumb.jpg',
         'sites': [
-            {'key': k, 'position': p, 'normal': n, 'zone': SITE_INFO[k][0], 'verdict': SITE_INFO[k][1], 'label': SITE_INFO[k][2]}
+            {
+                'key': k,
+                'position': p,
+                'normal': n,
+                'zone': SITE_INFO[k][0],
+                'verdict': SITE_INFO[k][1],
+                'label': SITE_INFO[k][2],
+                'segment': S['site_segment'][k],
+            }
             for k, (p, n) in sorted(S['sites'].items())
         ],
         'missing_sites': S['missing'],
         'palpation_checked': False,
         'notes': notes,
     }
+    apply_names(meta)
     (out / 'meta.json').write_text(dump_meta(meta), encoding='utf-8')
     (dbg / 'consent.json').write_text(
         json.dumps(
