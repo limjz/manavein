@@ -162,6 +162,15 @@ async function renderGrid() {
   });
 }
 
+function setView(v) {
+  $('grid').classList.remove('small', 'list');
+  if (v !== 'medium') $('grid').classList.add(v);
+  document.querySelectorAll('.vbtn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
+  localStorage.setItem('manavein-view', v);
+}
+document.querySelectorAll('.vbtn').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
+setView(['small', 'list'].includes(localStorage.getItem('manavein-view')) ? localStorage.getItem('manavein-view') : 'medium');
+
 // ---------- arm page ----------
 const mv = $('mv');
 function dl(id, rows) {
@@ -187,7 +196,7 @@ async function setVeins(on) {
     slot.setTexture(on ? app.veinTex : app.origTex);
     app.veinOn = on;
     $('b-veins').setAttribute('aria-pressed', String(on));
-    $('b-veins').textContent = on ? 'Hide vein map' : 'Show vein map';
+    $('b-veins').title = on ? 'Hide vein map' : 'Show vein map';
   } catch {
     setFb('warn', 'Vein map unavailable. ', 'The model has not finished loading.');
   }
@@ -197,15 +206,21 @@ function renderArm(m) {
   $('d-title').textContent = m.title || 'Untitled ' + m.id;
   $('d-desc').textContent = m.desc || '';
   const p = $('d-pills');
-  p.replaceChildren(pill('p-' + (m.difficulty === 'unrated' ? 'review' : m.difficulty), DIFF[m.difficulty]), pill('p-' + m.status, STATUS[m.status]));
+  p.replaceChildren(pill('p-' + m.status, STATUS[m.status]));
   if (m.sample) p.append(el('span', 'sample', 'Sample (mock model)'));
+  const fromPhoto = m.coverage && m.coverage.front === 'photo';
+  $('cov-front').classList.toggle('photo', !!fromPhoto);
+  const cov = $('cov-text');
+  cov.replaceChildren(fromPhoto ? 'Front from photo' : 'No side from a photo', el('br'));
+  cov.append(el('span', 'muted', fromPhoto ? 'Back and sides AI-generated' : 'All sides AI-generated'));
+  $('s-palp').textContent = m.palpation_checked ? 'Checked by palpation' : 'Not yet checked by palpation';
+  $('s-palp').classList.toggle('ok', !!m.palpation_checked);
   dl('s-over', [
-    ['Title', m.title || '—'],
-    ['Description', m.desc || '—'],
-    ['Arm side', SIDE[m.arm_side]],
     ['Difficulty', DIFF[m.difficulty]],
-    ['Teaching notes', m.notes || '—'],
+    ['Arm', SIDE[m.arm_side]],
+    ['Vein segments', String(m.segments)],
     ['Added', m.created],
+    ['Teaching notes', m.notes || '—'],
   ]);
   const s = $('s-sites');
   s.replaceChildren();
@@ -219,8 +234,6 @@ function renderArm(m) {
     r.append(el('code', null, k), el('span', 'lockmsg', 'No traced vein in this band, so no site was placed.'));
     s.append(r);
   });
-  const front = m.coverage && m.coverage.front === 'photo' ? 'Front from photo, other sides AI-generated' : 'All sides AI-generated';
-  $('s-honest').textContent = `${front} · ${m.palpation_checked ? 'Checked by palpation' : 'Not yet checked by palpation'} · ${m.segments} vein segments traced`;
   show($('b-edit'), app.role === 'lecturer');
   show($('b-del'), app.role === 'lecturer');
   if (app.role !== 'lecturer') closeEdit();
@@ -304,7 +317,7 @@ mv.addEventListener('load', () => {
   app.veinTex = null;
   app.veinOn = false;
   $('b-veins').setAttribute('aria-pressed', 'false');
-  $('b-veins').textContent = 'Show vein map';
+  $('b-veins').title = 'Show vein map';
 });
 $('b-front').addEventListener('click', () => {
   mv.cameraOrbit = '0deg 80deg auto';
