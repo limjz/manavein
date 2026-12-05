@@ -16,3 +16,4 @@ One line per decision not settled by PLAN.md.
 - 2026-12-05: Arm 04 volunteer (a teammate) consented to having the arm model on a public web page (confirmed by owner in chat). Get the same explicit "public page" consent for every new volunteer.
 - 2026-12-05: Consent details (volunteer code, consent date/version, photo deletion date) moved out of public `meta.json` into `private/<arm-id>/consent.json` (gitignored). Older commits of `meta.json` on feature branches still contain the volunteer codes V-001/V-004 (pseudonyms, private repo).
 - 2026-12-05: Login/access control is open, tracked in `Pending/login.md` (recommended: Cloudflare Access in front of the site).
+- 2026-12-05: Deploy via Cloudflare Workers static assets (`wrangler.jsonc`, assets dir `site/`) instead of Pages; the owner's Cloudflare UI only offers Workers.
