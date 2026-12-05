@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-/* Plan: clinical training catalog. Cool neutral canvas, teal accent, semantic status colours. Layout: top bar, page views switched by hash (#catalog, #arm-01, #upload). */
+/* Clinical training catalog: cool neutral canvas, teal accent, semantic status colours. Pages switched by hash. */
 :root{--bg:#f2f5f6;--panel:#fff;--ink:#14232a;--muted:#5a6c73;--line:#d3dee2;--accent:#0b7f8e;--accent-ink:#fff;--vein:#1c78d2;--warn:#9a5600;--warn-bg:#fbf0dc;--good:#1d7a46;--good-bg:#e3f3ea;--bad:#b3261e;--bad-bg:#fbe7e5;--tint:#e6f1f3;
 --display:"Bricolage Grotesque",system-ui,sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e191e;--panel:#15252c;--ink:#e6eef1;--muted:#93a7ae;--line:#294049;--accent:#4fc3d4;--accent-ink:#042026;--vein:#6fb3ff;--warn:#e3a443;--warn-bg:#2b2412;--good:#74d19c;--good-bg:#12291d;--bad:#f2908a;--bad-bg:#2e1614;--tint:#173038;color-scheme:dark}}
@@ -19,10 +19,8 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
 a{color:var(--accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-<style>
+
+
 .top{background:var(--panel);border-bottom:1px solid var(--line)}
 .top .in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .brand{font:700 1.25rem var(--display);color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:8px}
@@ -50,20 +48,8 @@ main{max-width:1180px;margin:0 auto;padding:16px 20px 48px}
 .could ul{margin:0;padding-left:20px;color:var(--muted);font-size:.92rem;columns:2;column-gap:28px}
 @media (max-width:640px){.could ul{columns:1}}
 .hidden{display:none!important}
-</style>
 
-<header class="top"><div class="in">
-  <a class="brand" href="#catalog"><i></i>ManaVein</a>
-  <nav class="nav"><a href="#catalog" id="nav-cat">Catalog</a><a href="#upload" id="nav-up" class="lect">Upload GLB</a></nav>
-  <div class="role" role="group" aria-label="View as">
-    <button type="button" id="r-stu" aria-pressed="true">Student</button><button type="button" id="r-lec" aria-pressed="false">Lecturer</button>
-  </div>
-</div></header>
-<p class="banner"><b>Training use only, not for patient care.</b> Arms are AI-generated 3D models (hi3d.ai) of real, consenting volunteers. Vein maps are traced automatically from raised veins and are not yet confirmed by palpation.</p>
 
-<main>
-<!-- CATALOG -->
-<style>
 .head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:6px 0 16px}
 .head h1{font-size:clamp(1.6rem,4vw,2.2rem)}
 .head p{margin:4px 0 0;color:var(--muted)}
@@ -77,20 +63,8 @@ main{max-width:1180px;margin:0 auto;padding:16px 20px 48px}
 .card p{margin:0;font-size:.9rem;color:var(--muted)}
 .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:auto;padding-top:6px}
 .meta small{color:var(--muted);font-size:.8rem;font-variant-numeric:tabular-nums}
-</style>
-<section id="page-catalog">
-  <div class="head">
-    <div><h1>Arm catalog</h1><p>Real arms captured with a tourniquet, turned into 3D models with a vein map.</p></div>
-    <a class="btn primary lect" href="#upload">Upload GLB</a>
-  </div>
-  <div class="grid" id="grid"></div>
-  <div class="could"><h3>Could have (later)</h3><ul>
-    <li>Filter and search by difficulty, side and tags</li><li>"Practised by N students" count on each card</li>
-    <li>Tags such as "deep veins" or "visible branching"</li><li>Compare two arms side by side</li></ul></div>
-</section>
 
-<!-- ARM DETAIL -->
-<style>
+
 .back{display:inline-block;margin-bottom:10px;text-decoration:none;font-weight:500}
 .dhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start;margin-bottom:14px}
 .dhead h1{font-size:clamp(1.5rem,3.6vw,2rem)}
@@ -130,60 +104,8 @@ dt{color:var(--muted)}dd{margin:0;font-variant-numeric:tabular-nums}
 textarea{width:100%;min-height:76px;font:inherit;font-size:.92rem;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .lockmsg{font-size:.85rem;color:var(--muted)}
 .confirm{margin-top:10px;padding:10px 12px;border:1px solid var(--bad);background:var(--bad-bg);border-radius:8px;font-size:.9rem}
-</style>
-<section id="page-arm" class="hidden">
-  <a class="back" href="#catalog">&larr; Back to catalog</a>
-  <div class="dhead">
-    <div><h1 id="d-title"></h1><p id="d-desc"></p></div>
-    <div class="pills" id="d-pills"></div>
-  </div>
-  <div class="layout">
-    <div>
-      <section class="stage" aria-label="3D arm viewer">
-        <div id="viewer-wrap">
-          <model-viewer id="mv" alt="3D arm model" camera-controls touch-action="pan-y" camera-orbit="0deg 80deg auto" shadow-intensity="0.6" exposure="1.05" interaction-prompt="none">
-            <button class="hs" slot="hotspot-A" data-position="0 0 0" data-normal="0 0 1" type="button"><i></i><span>A</span></button>
-            <button class="hs left" slot="hotspot-B" data-position="0 0 0" data-normal="0 0 1" type="button"><i></i><span>B</span></button>
-            <button class="hs" slot="hotspot-C" data-position="0 0 0" data-normal="0 0 1" type="button"><i></i><span>C</span></button>
-            <button class="hs" slot="hotspot-D" data-position="0 0 0" data-normal="0 0 1" type="button"><i></i><span>D</span></button>
-            <div class="hint" id="hint">Drag to rotate. Pinch or scroll to zoom.</div>
-          </model-viewer>
-        </div>
-        <div class="nomodel hidden" id="nomodel"></div>
-        <div class="bar" id="vbar">
-          <button class="btn" id="b-front" type="button">Front (scanned side)</button>
-          <button class="btn" id="b-veins" type="button" aria-pressed="false">Show vein map</button>
-          <button class="btn" id="b-sites" type="button" aria-pressed="false">Show sites A–D</button>
-          <button class="btn primary" id="b-pin" type="button" aria-pressed="false">Place pin</button>
-          <button class="btn" id="b-clear" type="button">Clear pin</button>
-        </div>
-        <div class="fb" id="fb"></div>
-      </section>
-    </div>
-    <div class="secs">
-      <section class="sec"><h2>Overview</h2><dl id="s-over"></dl></section>
-      <section class="sec"><h2>Capture conditions</h2><dl id="s-cap"></dl>
-        <div style="margin-top:10px;font-size:.85rem;color:var(--muted)">Coverage: which sides came from a photo and which were generated by AI</div>
-        <div class="cov" id="s-cov"></div></section>
-      <section class="sec"><h2>Vein findings</h2><dl id="s-vein"></dl><div class="sites" id="s-sites"></div>
-        <label class="check"><input type="checkbox" id="palp"> <span>Checked by palpation <span class="lockmsg" id="palp-lock">(lecturer only)</span></span></label></section>
-      <section class="sec"><h2>Teaching notes</h2>
-        <p id="notes-view" style="margin:0;font-size:.92rem"></p>
-        <textarea id="notes-edit" class="hidden" aria-label="Teaching notes"></textarea></section>
-      <section class="sec lect" id="s-consent-wrap"><h2>Consent and data <small>lecturer view only</small></h2><dl id="s-consent"></dl>
-        <button class="btn danger" id="b-del" type="button" style="margin-top:10px">Delete this arm</button>
-        <div class="confirm hidden" id="del-confirm">Remove this arm from the catalog? On this static site it is hidden for this visit only; permanent deletion is done in the laptop pipeline (delete site/models/&lt;id&gt; and rebuild the catalog).
-          <div style="display:flex;gap:8px;margin-top:8px"><button class="btn danger" id="del-yes" type="button">Delete</button><button class="btn" id="del-no" type="button">Cancel</button></div></div></section>
-    </div>
-  </div>
-  <div class="could"><h3>Could have (later)</h3><ul>
-    <li>Estimated vein pattern (labelled "estimated")</li><li>Validation result: traced vs palpated veins</li>
-    <li>Practice stats: most-picked site, wrong-zone rate</li><li>Shareable link or QR code for class</li>
-    <li>Version history when a model is re-traced</li><li>Optional self-reported skin tone band (lecturer only, with consent)</li></ul></div>
-</section>
 
-<!-- UPLOAD -->
-<style>
+
 .form{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;max-width:760px;display:grid;gap:14px}
 .form label{font-weight:500;font-size:.92rem;display:block;margin-bottom:4px}
 .form input[type=text],.form select,.form textarea{width:100%;font:inherit;font-size:.95rem;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
@@ -194,171 +116,181 @@ textarea{width:100%;min-height:76px;font:inherit;font-size:.92rem;padding:8px 10
 .err:empty{display:none}
 .ok{border:1px solid var(--good);background:var(--good-bg);border-radius:10px;padding:12px 14px}
 .steps{margin:0;padding-left:20px;font-size:.9rem;color:var(--muted)}
+
+/* lecturer additions */
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:18px 20px;max-width:380px;width:92vw}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h2{font-size:1.1rem;margin-bottom:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.wiz{max-width:760px}
+.step-head{font:500 .8rem var(--mono);color:var(--muted);margin-bottom:6px}
+.consent-text{font-size:.92rem;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.consent-text p{margin:0 0 6px}
+.checklist{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.checklist label{display:flex;gap:8px;align-items:flex-start;font-weight:400}
+.tapwrap{position:relative;display:inline-block;max-width:100%;cursor:crosshair;touch-action:manipulation}
+.tapwrap img{display:block;max-width:100%;max-height:70vh;border-radius:8px}
+.tap{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5);pointer-events:none}
+.tap.elbow{background:var(--vein)}.tap.fist{background:#e0457b}
+.tap span{position:absolute;left:26px;top:-2px;font:600 .74rem var(--mono);background:var(--panel);color:var(--ink);padding:1px 6px;border-radius:5px;white-space:nowrap}
+.preview{max-width:min(100%,420px);border-radius:8px;border:1px solid var(--line);background:#fff}
+.reasons{margin:6px 0 0;padding-left:20px}
+.progress{font:500 .9rem var(--mono);color:var(--muted)}
+.honesty{font-size:.85rem;color:var(--muted);margin:10px 0 0}
+.choice{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-weight:400}
+.choice input{margin-top:4px}
 </style>
-<section id="page-upload" class="hidden">
-  <div class="head"><div><h1>Upload an existing GLB</h1><p>Add a 3D arm made on the hi3d.ai website. It joins the catalog as "needs review" until checked.</p></div></div>
-  <div class="lockmsg hidden" id="up-lock" style="margin-bottom:12px">Switch to <b>Lecturer</b> to upload.</div>
-  <form class="form" id="upform" novalidate>
-    <div><label for="f-file">GLB file</label><input id="f-file" type="file" accept=".glb,model/gltf-binary">
-      <small>.glb only, up to 50 MB, must contain a texture. The file is checked to be a real GLB, not just renamed.</small><div class="err" id="e-file"></div></div>
-    <div><label for="f-title">Title</label><input id="f-title" type="text" placeholder="Arm 04: right arm, visible branching"><div class="err" id="e-title"></div></div>
-    <div><label for="f-desc">Description</label><textarea id="f-desc" placeholder="What students should notice on this arm"></textarea><div class="err" id="e-desc"></div></div>
-    <div class="two">
-      <div><label for="f-side">Arm side</label><select id="f-side"><option value="">Choose</option><option>Left</option><option>Right</option></select><div class="err" id="e-side"></div></div>
-      <div><label for="f-code">Volunteer code</label><input id="f-code" type="text" placeholder="V-004"><small>No names. The name stays in the consent record.</small><div class="err" id="e-code"></div></div>
-    </div>
-    <div class="two">
-      <div><label for="f-diff">Difficulty</label><select id="f-diff"><option value="unrated">Unrated</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></div>
-      <div><label for="f-views">Views used to generate</label><select id="f-views"><option value="1">1 (front)</option><option value="3">3 (front, thumb side, little-finger side)</option></select></div>
-    </div>
-    <div><label class="check" style="margin:0;font-weight:400"><input type="checkbox" id="f-consent"> <span>The arm's owner has signed consent form v1.0, including upload to hi3d.ai (China).</span></label><div class="err" id="e-consent"></div></div>
-    <div><button class="btn primary" type="submit">Add to catalog</button></div>
-    <div id="up-result"></div>
-    <ol class="steps"><li>File checks run here in the browser.</li><li>The vein trace runs in the laptop pipeline (<code>manavein import</code>), not in this prototype.</li><li>Status stays "needs review" until a lecturer checks it.</li></ol>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="#catalog"><i></i>ManaVein</a>
+  <nav class="nav"><a href="#catalog" id="nav-cat">Catalog</a><a href="#capture" id="nav-cap" class="lect hidden">Capture new arm</a><a href="#upload" id="nav-up" class="lect hidden">Upload GLB</a></nav>
+  <div class="role" role="group" aria-label="View as">
+    <button type="button" id="r-stu" aria-pressed="true">Student</button><button type="button" id="r-lec" aria-pressed="false">Lecturer</button>
+  </div>
+</div></header>
+<p class="banner"><b>Training use only, not for patient care.</b> Arms are AI-generated 3D models (hi3d.ai) of real, consenting volunteers. Vein maps are traced automatically from raised veins and are not yet confirmed by palpation.</p>
+
+<dialog id="pass-dlg" aria-labelledby="pass-title">
+  <form id="pass-form" class="form" style="border:0;padding:0" novalidate>
+    <h2 id="pass-title">Lecturer mode</h2>
+    <div><label for="pass-in">Team passcode</label><input id="pass-in" type="password" autocomplete="current-password" required><div class="err" id="pass-err"></div></div>
+    <div class="row"><button class="btn primary" type="submit">Unlock</button><button class="btn" type="button" id="pass-cancel">Cancel</button></div>
   </form>
-  <div class="could"><h3>Could have (later)</h3><ul>
-    <li>Upload the original photos too, to fill in coverage and vein signal</li><li>Preview the model before saving</li></ul></div>
+</dialog>
+
+<main>
+<section id="page-catalog">
+  <div class="head"><div><h1>Arm catalog</h1><p>Real arms captured with a tourniquet, turned into 3D models with a vein map.</p></div>
+    <div class="row lect hidden"><a class="btn primary" href="#capture">Capture new arm</a><a class="btn" href="#upload">Upload GLB</a></div></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section id="page-arm" class="hidden">
+  <a class="back" href="#catalog">&larr; Back to catalog</a>
+  <div class="dhead"><div><h1 id="d-title"></h1><p id="d-desc"></p></div><div class="pills" id="d-pills"></div></div>
+  <div class="layout">
+    <div>
+      <section class="stage" aria-label="3D arm viewer">
+        <model-viewer id="mv" alt="3D arm model" camera-controls touch-action="pan-y" camera-orbit="0deg 80deg auto" shadow-intensity="0.6" exposure="1.05" interaction-prompt="none">
+          <button class="hs" slot="hotspot-A" data-position="0 0 0" data-normal="0 0 1" type="button"><i></i><span>A</span></button>
+          <button class="hs left" slot="hotspot-B" data-position="0 0 0" data-normal="0 0 1" type="button"><i></i><span>B</span></button>
+          <button class="hs" slot="hotspot-C" data-position="0 0 0" data-normal="0 0 1" type="button"><i></i><span>C</span></button>
+          <button class="hs" slot="hotspot-D" data-position="0 0 0" data-normal="0 0 1" type="button"><i></i><span>D</span></button>
+          <div class="hint" id="hint">Drag to rotate. Pinch or scroll to zoom.</div>
+        </model-viewer>
+        <div class="bar">
+          <button class="btn" id="b-front" type="button">Front (scanned side)</button>
+          <button class="btn" id="b-veins" type="button" aria-pressed="false">Show vein map</button>
+          <button class="btn" id="b-sites" type="button" aria-pressed="false">Show sites A–D</button>
+          <button class="btn primary" id="b-pin" type="button" aria-pressed="false">Place pin</button>
+          <button class="btn" id="b-clear" type="button">Clear pin</button>
+        </div>
+        <div class="fb" id="fb" aria-live="polite"></div>
+      </section>
+    </div>
+    <div class="secs">
+      <section class="sec"><h2>Overview <button class="btn lect hidden" id="b-edit" type="button">Edit overview</button></h2>
+        <dl id="s-over"></dl>
+        <form id="edit-form" class="hidden" novalidate><div id="edit-fields"></div>
+          <label class="check"><input type="checkbox" id="e-palp"> <span>Checked by palpation</span></label>
+          <div class="row" style="margin-top:10px"><button class="btn primary" type="submit">Save</button><button class="btn" type="button" id="edit-cancel">Cancel</button></div>
+          <div class="err" id="edit-err"></div></form>
+        <div class="sites" id="s-sites"></div>
+        <p class="honesty" id="s-honest"></p>
+      </section>
+    </div>
+  </div>
+</section>
+
+<section id="page-capture" class="hidden wiz">
+  <div class="head"><div><h1>Capture a new arm</h1><p>One front photo becomes a 3D model with a vein map.</p></div></div>
+  <form class="form" id="cap-1" novalidate>
+    <div class="step-head">Step 1 of 6 · Consent</div>
+    <div class="consent-text">
+      <p>Read this to the volunteer. We take <b>one photo of the inner forearm</b> (no face). The photo is cut out to the arm only, location data is removed, and the cut-out is sent to <b>hi3d.ai (Math Magic, a company in China)</b> to build a 3D model.</p>
+      <p>The 3D model and vein map are shown on a <b>public demo page</b> for phlebotomy training. Original photos are deleted 30 days after import. The volunteer can ask us to delete everything at any time.</p>
+      <p>We store a volunteer code, never a name.</p>
+    </div>
+    <div class="two">
+      <div><label for="c-code">Volunteer code</label><input id="c-code" type="text" placeholder="V-005" autocomplete="off"><small>No names.</small><div class="err" id="c-code-err"></div></div>
+      <div><label for="c-by">Captured by (initials)</label><input id="c-by" type="text" maxlength="40" autocomplete="off"><div class="err" id="c-by-err"></div></div>
+    </div>
+    <label class="check" style="margin:0;font-weight:400"><input type="checkbox" id="c-ok"> <span>The volunteer agreed to all of the above, including the public demo page (consent form v1.0).</span></label><div class="err" id="c-ok-err"></div>
+    <div><button class="btn primary" type="submit">Next</button></div>
+  </form>
+
+  <form class="form hidden" id="cap-2" novalidate>
+    <div class="step-head">Step 2 of 6 · Set up the photo</div>
+    <ul class="checklist" id="guide">
+      <li><label><input type="checkbox"> <span>Tourniquet on, about 7.5–10 cm above the elbow; fist made; arm resting 30–60 s.</span></label></li>
+      <li><label><input type="checkbox"> <span>Arm on a plain, dark, matte cloth (no wood, no patterns).</span></label></li>
+      <li><label><input type="checkbox"> <span>Light from above (ceiling light or lamp over the arm). No flash.</span></label></li>
+      <li><label><input type="checkbox"> <span>Phone held straight above the inner arm.</span></label></li>
+      <li><label><input type="checkbox"> <span>Whole forearm, inner elbow and fist in the frame.</span></label></li>
+      <li><label><input type="checkbox"> <span>Watches and jewellery removed.</span></label></li>
+    </ul>
+    <div class="err" id="guide-err"></div>
+    <div class="row"><button class="btn" type="button" data-back="1">Back</button><button class="btn primary" type="submit">Next</button></div>
+  </form>
+
+  <form class="form hidden" id="cap-3" novalidate>
+    <div class="step-head">Step 3 of 6 · Photo</div>
+    <div class="row">
+      <label class="btn primary" for="ph-cam">Take photo</label><input id="ph-cam" class="hidden" type="file" accept="image/*" capture="environment">
+      <label class="btn" for="ph-file">Choose file</label><input id="ph-file" class="hidden" type="file" accept="image/jpeg,image/png,image/webp,image/heic,.heic">
+    </div>
+    <small>JPEG, PNG, HEIC or WebP, up to 15 MB.</small>
+    <div class="err" id="ph-err"></div>
+    <div class="row"><button class="btn" type="button" data-back="2">Back</button></div>
+  </form>
+
+  <form class="form hidden" id="cap-4" novalidate>
+    <div class="step-head">Step 4 of 6 · Mark the arm</div>
+    <p id="tap-help" style="margin:0">Tap the <b>inner elbow</b>.</p>
+    <div class="tapwrap" id="tapwrap"><img id="tap-img" alt="Your arm photo: tap the inner elbow, then the fist"></div>
+    <div class="row"><button class="btn" type="button" id="tap-reset">Reset taps</button><button class="btn" type="button" data-back="3">Retake photo</button><button class="btn primary" type="submit" id="tap-go" disabled>Check photo</button></div>
+    <div class="progress hidden" id="check-prog">Checking the photo and cutting out the arm…</div>
+    <div class="fb" id="check-fb"></div>
+  </form>
+
+  <form class="form hidden" id="cap-5" novalidate>
+    <div class="step-head">Step 5 of 6 · Cut-out and overview</div>
+    <img class="preview" id="cut-img" alt="Arm cut-out that will be sent to hi3d.ai">
+    <small id="cut-scores"></small>
+    <div id="cap-fields"></div>
+    <div class="row"><button class="btn" type="button" data-back="3">Retake photo</button><button class="btn primary" type="submit">Next</button></div>
+  </form>
+
+  <form class="form hidden" id="cap-6" novalidate>
+    <div class="step-head">Step 6 of 6 · Build the 3D model</div>
+    <label class="choice"><input type="radio" name="mode" value="mock" checked> <span><b>Demo model (free).</b> Uses the stored demo arm instead of calling hi3d.ai. Labelled "Sample".</span></label>
+    <label class="choice"><input type="radio" name="mode" value="real"> <span><b>Real hi3d.ai run.</b> <span id="credit-line">Spends API credits.</span></span></label>
+    <div id="real-box" class="hidden"><label for="g-confirm">Type GENERATE to spend the credits</label><input id="g-confirm" type="text" autocomplete="off"></div>
+    <div class="row"><button class="btn" type="button" data-back="5">Back</button><button class="btn primary" type="submit" id="g-go">Generate</button></div>
+    <div class="progress" id="g-prog" aria-live="polite"></div>
+    <div class="err" id="g-err"></div>
+  </form>
+</section>
+
+<section id="page-upload" class="hidden wiz">
+  <div class="head"><div><h1>Upload a GLB</h1><p>Add a 3D arm made on the hi3d.ai website. The server checks the file, traces the veins and picks sites A–D.</p></div></div>
+  <form class="form" id="upform" novalidate>
+    <div><label for="u-file">GLB file</label><input id="u-file" type="file" accept=".glb,model/gltf-binary"><small>.glb only, up to 50 MB, with a colour texture.</small><div class="err" id="u-file-err"></div></div>
+    <div id="up-fields"></div>
+    <div class="two">
+      <div><label for="u-code">Volunteer code</label><input id="u-code" type="text" placeholder="V-006" autocomplete="off"><small>No names.</small></div>
+      <div><label for="u-by">Uploaded by (initials)</label><input id="u-by" type="text" maxlength="40" autocomplete="off"></div>
+    </div>
+    <label class="check" style="margin:0;font-weight:400"><input type="checkbox" id="u-front" checked> <span>Made from one front photo of this arm (coverage: front from photo).</span></label>
+    <label class="check" style="margin:0;font-weight:400"><input type="checkbox" id="u-ok"> <span>The volunteer signed consent v1.0, including upload to hi3d.ai (China) and the public demo page.</span></label>
+    <div class="row"><button class="btn primary" type="submit" id="u-go">Upload and trace</button></div>
+    <div class="progress" id="u-prog" aria-live="polite"></div>
+    <div class="err" id="u-err"></div>
+  </form>
 </section>
 </main>
-
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
-<script>
-(function(){
-  // Data: site/catalog.json lists arms; each arm's full record is models/<id>/meta.json (written by `manavein import`).
-  var arms=[],saved={};
-  try{saved=JSON.parse(localStorage.getItem('manavein-state')||'{}');}catch(e){}
-  var COV={front:'Front',left:'Thumb side',right:'Little-finger side',back:'Back'};
-  function cap(s){return s&&s!=='unknown'?s.charAt(0).toUpperCase()+s.slice(1):'Not recorded'}
-  function fromSummary(s){return {id:s.id,title:s.title,desc:s.desc,difficulty:s.difficulty,status:s.status,side:cap(s.arm_side),date:s.created,thumb:s.thumb,model:true,full:false,sample:false}}
-  function fromMeta(a,m){var base='models/'+m.id+'/',spots={},cov={};
-    m.sites.forEach(function(s){spots[s.key]=[s.position.join(' '),s.normal.join(' ')]});
-    Object.keys(COV).forEach(function(k){cov[COV[k]]=m.coverage[k]==='photo'?'photo':'gen'});
-    var sig=m.vein_signal==null?'Not measured':m.vein_signal+(m.vein_signal>=25?' (passes gate ≈ 25)':' (below gate ≈ 25)');
-    Object.assign(a,{title:m.title,desc:m.desc,difficulty:m.difficulty,status:m.status,side:cap(m.arm_side),date:m.created,code:'Kept private',by:'ManaVein team',
-      source:'Photo cut-out + hi3d.ai '+(m.hi3d_model_type==='flash'?'Flash':m.hi3d_model_type)+' ('+m.views_used.length+' view)',tourniquet:m.tourniquet?'Yes':'No',fist:m.fist?'Yes':'No',views:m.views_used.length+' ('+m.views_used.join(', ')+')',
-      cov:cov,signal:sig,traced:m.segments+' segments',sites:m.sites.map(function(s){return [s.key,s.label,s.verdict]}),missing:m.missing_sites||[],
-      palp:!!m.palpation_checked,notes:m.notes||'',consent:null,
-      glb:base+m.model,veinTex:base+m.veinmap,spots:spots,elbowY:m.elbow_y,wristY:m.wrist_y,veins:m.vein_points,full:true});
-    if(saved[a.id]){a.palp=!!saved[a.id].palp;if(saved[a.id].notes)a.notes=saved[a.id].notes;}}
-  function loadErr(t){var g=$('grid');if(g){g.innerHTML='';g.appendChild(el('p','lockmsg',t));}}
-  function persist(){try{var o={};arms.forEach(function(a){o[a.id]={palp:a.palp,notes:a.notes}});localStorage.setItem('manavein-state',JSON.stringify(o));}catch(e){}}
-  var role='student',cur=null,veinOn=false,origTex=null,veinTex=null,pin=null,placing=false,bounds=null;
-  function $(id){return document.getElementById(id)}
-  var STATUS={ready:'Vein map ready',review:'Needs review',none:'No veins found'};
-  var DIFF={easy:'Easy',medium:'Medium',hard:'Hard',unrated:'Unrated'};
-  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
-  function pill(cls,txt){return el('span','pill '+cls,txt)}
-  function setRole(r){role=r;$('r-stu').setAttribute('aria-pressed',String(r==='student'));$('r-lec').setAttribute('aria-pressed',String(r==='lecturer'));
-    document.querySelectorAll('.lect').forEach(function(x){x.classList.toggle('hidden',r!=='lecturer')});
-    if(cur)renderArm(cur);if(location.hash==='#upload')renderUpload();}
-  $('r-stu').addEventListener('click',function(){setRole('student')});$('r-lec').addEventListener('click',function(){setRole('lecturer')});
-
-  function renderGrid(){var g=$('grid');g.innerHTML='';
-    arms.forEach(function(a){var c=el('a','card');c.href='#'+a.id;
-      if(a.thumb){var im=el('img');im.src=a.thumb;im.alt='Front view of '+a.title;c.appendChild(im);}else{c.appendChild(el('div','ph','New upload'));}
-      var b=el('div','b');b.appendChild(el('h2',null,a.title));b.appendChild(el('p',null,a.desc));
-      var m=el('div','meta');m.appendChild(pill('p-'+(a.difficulty==='unrated'?'review':a.difficulty),DIFF[a.difficulty]));m.appendChild(pill('p-'+a.status,STATUS[a.status]));
-      m.appendChild(el('small',null,a.side+' · '+a.date));if(a.sample)m.appendChild(el('span','sample','Sample'));
-      b.appendChild(m);c.appendChild(b);g.appendChild(c);});}
-
-  function dl(id,rows){var d=$(id);d.innerHTML='';rows.forEach(function(r){d.appendChild(el('dt',null,r[0]));d.appendChild(el('dd',null,r[1]));});}
-  function setFb(cls,t,x){var f=$('fb');f.className='fb '+(cls||'');f.innerHTML='';if(!t)return;f.appendChild(el('b',null,t));f.appendChild(document.createTextNode(x));}
-  function showSites(on){document.querySelectorAll('.hs:not(.pin)').forEach(function(h){h.classList.toggle('on',on&&!h.dataset.missing)});$('b-sites').setAttribute('aria-pressed',String(on));}
-  async function setVeins(on){var mv=$('mv');try{var slot=mv.model.materials[0].pbrMetallicRoughness.baseColorTexture;if(!origTex)origTex=slot.texture;if(on&&!veinTex)veinTex=await mv.createTexture(cur.veinTex);slot.setTexture(on?veinTex:origTex);veinOn=on;$('b-veins').setAttribute('aria-pressed',String(on));$('b-veins').textContent=on?'Hide vein map':'Show vein map';}catch(e){setFb('warn','Vein map unavailable','The model has not finished loading.');}}
-
-  function renderArm(a){
-    $('d-title').textContent=a.title;$('d-desc').textContent=a.desc;
-    var p=$('d-pills');p.innerHTML='';p.appendChild(pill('p-'+(a.difficulty==='unrated'?'review':a.difficulty),DIFF[a.difficulty]));p.appendChild(pill('p-'+a.status,STATUS[a.status]));if(a.sample)p.appendChild(el('span','sample','Sample data'));
-    var hasModel=a.model||a.blob;
-    $('viewer-wrap').classList.toggle('hidden',!hasModel);$('nomodel').classList.toggle('hidden',!!hasModel);
-    ['b-front','b-veins','b-sites','b-pin','b-clear'].forEach(function(id){$(id).classList.toggle('hidden',!hasModel)});
-    $('b-veins').classList.toggle('hidden',!(a.model));$('b-sites').classList.toggle('hidden',!(a.model));
-    if(!hasModel)$('nomodel').textContent='The 3D model for '+a.id+' could not be loaded.';
-    dl('s-over',[['Title',a.title],['Volunteer code',a.code],['Arm side',a.side],['Date captured',a.date],['Captured by',a.by],['Source',a.source]]);
-    dl('s-cap',[['Tourniquet',a.tourniquet],['Fist',a.fist],['Views used',a.views]]);
-    var cv=$('s-cov');cv.innerHTML='';Object.keys(a.cov).forEach(function(k){var d=el('div',a.cov[k]==='photo'?'ph':'gen');d.appendChild(el('div',null,k));d.appendChild(el('b',null,a.cov[k]==='photo'?'Photo':'Generated'));cv.appendChild(d);});
-    dl('s-vein',[['Vein signal',a.signal],['Traced veins',a.traced],['Vein map status',STATUS[a.status]]]);
-    var s=$('s-sites');s.innerHTML='';if(a.sites.length){a.sites.forEach(function(x){var r=el('div','site');r.appendChild(el('code',null,x[0]));r.appendChild(el('span',null,x[1]));r.appendChild(pill(x[2]==='good'?'p-ready':x[2]==='avoid'?'p-none':'p-review',x[2]));s.appendChild(r);});}else{s.appendChild(el('span','lockmsg','No sites yet.'));}
-    (a.missing||[]).forEach(function(k){var r=el('div','site');r.appendChild(el('code',null,k));r.appendChild(el('span','lockmsg','No traced vein in this band, so no site was placed.'));s.appendChild(r);});
-    var pc=$('palp');pc.checked=a.palp;pc.disabled=role!=='lecturer';$('palp-lock').classList.toggle('hidden',role==='lecturer');
-    $('notes-view').textContent=a.notes;$('notes-edit').value=a.notes;$('notes-view').classList.toggle('hidden',role==='lecturer');$('notes-edit').classList.toggle('hidden',role!=='lecturer');
-    if(!a.consent)dl('s-consent',[['Consent record','Kept off the public site, on the team laptop only (private/'+a.id+'/consent.json)'],['3D provider','hi3d.ai (Math Magic, China)']]);
-    else dl('s-consent',[['Consent code',a.consent.code],['Form version',a.consent.version],['Consent date',a.consent.date],['3D provider',a.consent.provider],['Original photos deleted',a.consent.photosDeleted]]);
-    $('del-confirm').classList.add('hidden');
-  }
-  $('palp').addEventListener('change',function(){if(cur&&role==='lecturer'){cur.palp=this.checked;persist();}});
-  $('notes-edit').addEventListener('input',function(){if(cur){cur.notes=this.value;persist();}});
-  $('b-del').addEventListener('click',function(){$('del-confirm').classList.remove('hidden')});
-  $('del-no').addEventListener('click',function(){$('del-confirm').classList.add('hidden')});
-  $('del-yes').addEventListener('click',function(){if(!cur)return;arms=arms.filter(function(x){return x!==cur});cur=null;location.hash='#catalog';});
-  $('b-front').addEventListener('click',function(){var mv=$('mv');mv.cameraOrbit='0deg 80deg auto';mv.cameraTarget='auto auto auto';});
-  $('b-veins').addEventListener('click',function(){setVeins(!veinOn)});
-  $('b-sites').addEventListener('click',function(){showSites(this.getAttribute('aria-pressed')!=='true')});
-  $('b-pin').addEventListener('click',function(){placing=!placing;this.setAttribute('aria-pressed',String(placing));$('hint').textContent=placing?'Tap the arm where you would insert the needle.':'Drag to rotate. Pinch or scroll to zoom.';});
-  $('b-clear').addEventListener('click',function(){if(pin){pin.remove();pin=null;}setFb();});
-  var FB={A:['good','A: good choice','Main vein in the inner-elbow area: central, straight and well supported. Confirm by palpation.'],B:['warn','B: acceptable second option','Right area, but closer to the side of the arm and harder to anchor.'],C:['warn','C: possible, not first choice','Mid forearm. Veins here roll more. Move up to the inner elbow if you can.'],D:['bad','D: avoid','Near the wrist: tendons and nerves lie close to the surface.']};
-  document.querySelectorAll('.hs').forEach(function(h){h.addEventListener('click',function(e){e.stopPropagation();var k=h.slot.replace('hotspot-','');var f=FB[k];if(f)setFb(f[0],f[1],f[2]);});});
-  var mv=$('mv');
-  mv.addEventListener('load',function(){origTex=null;veinTex=null;veinOn=false;$('b-veins').setAttribute('aria-pressed','false');$('b-veins').textContent='Show vein map';
-    try{var c=mv.getBoundingBoxCenter(),d=mv.getDimensions();bounds={top:c.y+d.y/2,h:d.y};}catch(e){bounds=null}
-    if(cur&&cur.blob){try{var t=mv.model.materials[0]&&mv.model.materials[0].pbrMetallicRoughness.baseColorTexture.texture;if(!t)setFb('warn','No texture found','This GLB has no colour texture, so no vein map can be painted.');}catch(e){}}});
-  mv.addEventListener('click',function(e){if(!placing)return;var r=mv.getBoundingClientRect(),hit=mv.positionAndNormalFromPoint(e.clientX,e.clientY);
-    if(!hit){setFb('warn','Missed the arm','Tap directly on the skin surface.');return;}
-    if(pin)pin.remove();pin=document.createElement('button');pin.className='hs on pin';pin.slot='hotspot-pin';pin.type='button';pin.dataset.position=hit.position.toString();pin.dataset.normal=hit.normal.toString();pin.innerHTML='<i></i><span>Your site</span>';mv.appendChild(pin);
-    placing=false;$('b-pin').setAttribute('aria-pressed','false');$('hint').textContent='Drag to rotate. Pinch or scroll to zoom.';
-    var p=hit.position,a=cur||{};
-    if(a.elbowY==null){if(!bounds){setFb('','Pin placed','No vein map for this arm yet.');return;}var t0=(bounds.top-p.y)/bounds.h;setFb(t0<0.36?'good':t0<0.62?'warn':'bad','Pin placed','No vein map for this arm yet, so only the area is checked.');return;}
-    var t=(a.elbowY-p.y)/(a.elbowY-a.wristY),L=a.elbowY-a.wristY,best=1e9;
-    (a.veins||[]).forEach(function(v){var d=Math.hypot(v[0]-p.x,v[1]-p.y,v[2]-p.z);if(d<best)best=d;});
-    var mm=Math.round(best/L*250),onV=best<0.025*L,nearV=best<0.06*L;
-    var veinTxt=onV?' Your pin is on a traced vein.':nearV?' Your pin is about '+mm+' mm from the nearest traced vein: move onto the vein.':' Your pin is not on a vein (about '+mm+' mm away). Find the vein first.';
-    var zone,cls;
-    if(t<0)zone=['bad','Above the elbow line','Too close to the tourniquet. Move down to the inner elbow.'];
-    else if(t<0.35)zone=['good','Inner elbow: a standard site','Confirm the vein by palpation before inserting.'];
-    else if(t<0.65)zone=['warn','Forearm: possible, not first choice','Veins here roll more and are less anchored.'];
-    else zone=['bad','Near the wrist: avoid','Tendons and nerves lie close to the surface.'];
-    cls=zone[0]==='good'&&!onV?'warn':zone[0];
-    setFb(cls,zone[1]+(onV?'':' (missed the vein)'),zone[2]+veinTxt);});
-  function renderUpload(){var lec=role==='lecturer';$('upform').classList.toggle('hidden',!lec);$('up-lock').classList.toggle('hidden',lec);}
-  function err(id,msg){$(id).textContent=msg||''}
-  ['f-file','f-title','f-desc','f-side','f-code','f-consent'].forEach(function(id){$(id).addEventListener('input',function(){err('e-'+id.slice(2),'')});$(id).addEventListener('change',function(){err('e-'+id.slice(2),'')});});
-  $('upform').addEventListener('submit',function(e){e.preventDefault();
-    var f=$('f-file').files[0],ok=true,title=$('f-title').value.trim(),desc=$('f-desc').value.trim(),side=$('f-side').value,code=$('f-code').value.trim();
-    if(!title){err('e-title','Enter a title.');ok=false}
-    if(!desc){err('e-desc','Enter a short description.');ok=false}
-    if(!side){err('e-side','Choose the arm side.');ok=false}
-    if(!/^V-\d{3,}$/.test(code)){err('e-code','Use a volunteer code like V-004, not a name.');ok=false}
-    if(!$('f-consent').checked){err('e-consent','Confirm that consent has been signed.');ok=false}
-    if(!f){err('e-file','Choose a .glb file.');ok=false}
-    else if(!/\.glb$/i.test(f.name)){err('e-file','Only .glb files are accepted.');ok=false}
-    else if(f.size>50*1024*1024){err('e-file','The file is larger than 50 MB.');ok=false}
-    if(!ok)return;
-    f.slice(0,4).arrayBuffer().then(function(buf){var b=new Uint8Array(buf);
-      if(String.fromCharCode(b[0],b[1],b[2],b[3])!=='glTF'){err('e-file','This file is not a real GLB (missing the glTF header). It may be renamed.');return;}
-      var n=arms.length+1,id='arm-'+String(n).padStart(2,'0');
-      while(arms.some(function(a){return a.id===id})){n++;id='arm-'+String(n).padStart(2,'0');}
-      var a={id:id,title:title,desc:desc,difficulty:$('f-diff').value,status:'review',side:side,date:new Date().toISOString().slice(0,10),code:code,by:'ManaVein team',source:'Uploaded GLB',tourniquet:'Not recorded',fist:'Not recorded',views:$('f-views').value==='3'?'3 (front, thumb side, little-finger side)':'1 (front)',
-        cov:$('f-views').value==='3'?{Front:'photo','Thumb side':'photo','Little-finger side':'photo',Back:'gen'}:{Front:'photo','Thumb side':'gen','Little-finger side':'gen',Back:'gen'},
-        signal:'Not available (no photos)',traced:'Waiting for pipeline',sites:[],palp:false,notes:'',consent:{code:'C-'+code.slice(2),version:'v1.0',date:new Date().toISOString().slice(0,10),provider:'hi3d.ai (Math Magic, China)',photosDeleted:'No photos stored'},thumb:null,model:false,blob:URL.createObjectURL(f),sample:false};
-      arms.push(a);var r=$('up-result');r.innerHTML='';var box=el('div','ok');box.appendChild(el('b',null,'Added as "Needs review". '));var l=el('a',null,'Open '+id);l.href='#'+id;box.appendChild(l);r.appendChild(box);$('upform').reset();
-    });});
-
-  function route(){var h=location.hash.replace('#','')||'catalog';
-    ['catalog','arm','upload'].forEach(function(p){$('page-'+p).classList.add('hidden')});
-    $('nav-cat').classList.toggle('on',h==='catalog');$('nav-up').classList.toggle('on',h==='upload');
-    if(pin){pin.remove();pin=null;}placing=false;setFb();showSites(false);
-    if(h==='upload'){$('page-upload').classList.remove('hidden');renderUpload();cur=null;}
-    else{var a=arms.find(function(x){return x.id===h});
-      if(a&&a.model&&!a.full){fetch('models/'+a.id+'/meta.json').then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(m){fromMeta(a,m);if(location.hash==='#'+a.id)route();}).catch(function(){a.model=false;a.full=true;route();});return;}
-      if(a){cur=a;$('page-arm').classList.remove('hidden');var want=a.model?a.glb:(a.blob||'');
-        'ABCD'.split('').forEach(function(k){var hs=document.querySelector('[slot=hotspot-'+k+']'),sp=a.spots&&a.spots[k];if(!sp){hs.dataset.missing='1';return;}delete hs.dataset.missing;hs.dataset.position=sp[0];hs.dataset.normal=sp[1];try{mv.updateHotspot({name:'hotspot-'+k,position:sp[0],normal:sp[1]})}catch(e){}});if(want&&mv.getAttribute('src')!==want)mv.setAttribute('src',want);renderArm(a);}
-      else{cur=null;$('page-catalog').classList.remove('hidden');renderGrid();}}
-    window.scrollTo(0,0);}
-  window.addEventListener('hashchange',route);
-  setRole('student');
-  fetch('catalog.json').then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(c){arms=c.arms.map(fromSummary);route();})
-    .catch(function(){route();loadErr('Could not load the catalog. Open this site through a web server, not as a file.');});
-})();
-</script>
+<script type="module" src="app.js"></script>
 </body>
 </html>
