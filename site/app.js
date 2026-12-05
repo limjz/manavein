@@ -162,6 +162,15 @@ async function renderGrid() {
   });
 }
 
+function setView(v) {
+  $('grid').classList.remove('small', 'list');
+  if (v !== 'medium') $('grid').classList.add(v);
+  document.querySelectorAll('.vbtn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
+  localStorage.setItem('manavein-view', v);
+}
+document.querySelectorAll('.vbtn').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
+setView(['small', 'list'].includes(localStorage.getItem('manavein-view')) ? localStorage.getItem('manavein-view') : 'medium');
+
 // ---------- arm page ----------
 const mv = $('mv');
 function dl(id, rows) {
