@@ -53,7 +53,17 @@ $('r-lec').addEventListener('click', () => {
   if (app.role === 'lecturer') return;
   $('pass-err').textContent = '';
   $('pass-in').value = '';
+  $('pass-in').type = 'password';
+  $('pass-eye').setAttribute('aria-pressed', 'false');
+  $('eye-slash').classList.add('hidden');
   $('pass-dlg').showModal();
+});
+$('pass-eye').addEventListener('click', () => {
+  const show = $('pass-in').type === 'password';
+  $('pass-in').type = show ? 'text' : 'password';
+  $('pass-eye').setAttribute('aria-pressed', String(show));
+  $('pass-eye').setAttribute('aria-label', show ? 'Hide passcode' : 'Show passcode');
+  $('eye-slash').classList.toggle('hidden', !show);
 });
 $('pass-cancel').addEventListener('click', () => $('pass-dlg').close());
 $('pass-form').addEventListener('submit', async (e) => {
