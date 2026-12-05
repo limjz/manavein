@@ -425,9 +425,7 @@ $('cap-2').addEventListener('submit', (e) => {
   if (all) step(3);
 });
 
-function onPhoto(input) {
-  const f = input.files[0];
-  input.value = '';
+function onPhoto(f) {
   if (!f) return;
   if (f.size > 15 * 1024 * 1024) {
     $('ph-err').textContent = 'The photo is larger than 15 MB.';
@@ -448,8 +446,65 @@ function onPhoto(input) {
   $('check-fb').replaceChildren();
   step(4);
 }
-$('ph-cam').addEventListener('change', (e) => onPhoto(e.target));
-$('ph-file').addEventListener('change', (e) => onPhoto(e.target));
+function fromInput(e) {
+  const f = e.target.files[0];
+  e.target.value = '';
+  onPhoto(f);
+}
+$('ph-cam').addEventListener('change', fromInput);
+$('ph-file').addEventListener('change', fromInput);
+
+// Phones: the file input with capture= opens the native camera app. Laptops ignore capture=,
+// so they get a live webcam preview instead.
+let camStream = null;
+function stopCam() {
+  if (camStream) camStream.getTracks().forEach((t) => t.stop());
+  camStream = null;
+  $('cam-video').srcObject = null;
+}
+$('ph-take').addEventListener('click', async () => {
+  $('ph-err').textContent = '';
+  if (matchMedia('(pointer: coarse)').matches || !navigator.mediaDevices?.getUserMedia) {
+    $('ph-cam').click();
+    return;
+  }
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } },
+      audio: false,
+    });
+  } catch (err) {
+    $('ph-err').textContent =
+      err.name === 'NotAllowedError'
+        ? 'Camera permission was refused. Allow the camera in the browser, or use Choose file.'
+        : 'No camera found. Use Choose file instead.';
+    return;
+  }
+  $('cam-err').textContent = '';
+  $('cam-video').srcObject = camStream;
+  $('cam-dlg').showModal();
+});
+$('cam-snap').addEventListener('click', () => {
+  const v = $('cam-video');
+  if (!v.videoWidth) {
+    $('cam-err').textContent = 'The camera is still starting. Try again in a moment.';
+    return;
+  }
+  const c = document.createElement('canvas');
+  c.width = v.videoWidth;
+  c.height = v.videoHeight;
+  c.getContext('2d').drawImage(v, 0, 0);
+  c.toBlob(
+    (b) => {
+      $('cam-dlg').close();
+      onPhoto(new File([b], 'camera.jpg', { type: 'image/jpeg' }));
+    },
+    'image/jpeg',
+    0.92,
+  );
+});
+$('cam-cancel').addEventListener('click', () => $('cam-dlg').close());
+$('cam-dlg').addEventListener('close', stopCam);
 
 function drawTaps() {
   document.querySelectorAll('#tapwrap .tap').forEach((t) => t.remove());
