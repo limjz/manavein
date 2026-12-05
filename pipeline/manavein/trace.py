@@ -1,10 +1,11 @@
 """Vein trace on a 3D arm model (plan steps 6-7). Ported from reference/pipeline/1_render_front.py,
 2_trace_bake.py and 3_auto_sites.py; the algorithms are unchanged, only file I/O became function arguments.
 Assumes the model is upright (elbow at top, fist at bottom) with the scanned side facing +z."""
-import numpy as np, cv2
-from skimage.filters import frangi, apply_hysteresis_threshold
-from skimage.morphology import skeletonize
+import cv2
+import numpy as np
+from skimage.filters import apply_hysteresis_threshold, frangi
 from skimage.measure import label
+from skimage.morphology import skeletonize
 
 VEIN_BGR = (210, 120, 20)
 
@@ -77,7 +78,8 @@ def bake(tex, uv, keep):
         if u < 0: continue
         cv2.circle(lay, (int(u*T), int((1-v)*T)), 5, 255, -1)
     lay = cv2.GaussianBlur(lay, (0, 0), 1.2).astype(np.float32)/255*0.85
-    return (tex*(1-lay[..., None])+np.array(VEIN_BGR)*lay[..., None]).astype(np.uint8)
+    # float32 keeps the 4096x4096x3 temporaries at half the memory of float64 (import peaked ~1.4 GB)
+    return (tex*(1-lay[..., None])+np.array(VEIN_BGR, np.float32)*lay[..., None]).astype(np.uint8)
 
 
 def auto_sites(R, sk):

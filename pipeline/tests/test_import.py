@@ -1,17 +1,23 @@
 """Regression check: importing samples/demo_arm.glb must reproduce the reference result (Arm 04).
 Run: pipeline/.venv/Scripts/python pipeline/tests/test_import.py   (~1 min)"""
-import json, sys, tempfile
+
+import json
+import sys
+import tempfile
 from pathlib import Path
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from manavein.importer import import_glb, ROOT
+from manavein.importer import ROOT, import_glb
 
 
 def test_demo_arm():
     with tempfile.TemporaryDirectory() as tmp:
         m = import_glb(ROOT / 'samples/demo_arm.glb', 'arm-04', site=Path(tmp) / 'site', private=Path(tmp) / 'private')
         assert m['segments'] == 15, m['segments']
+        assert (m['status'], m['sample'], m['title'], m['desc'], m['notes']) == ('ready', False, '', '', '')
+        assert m['coverage']['front'] == 'photo'
         assert [s['key'] for s in m['sites']] == list('ABCD') and m['missing_sites'] == []
-        assert m['sites'][0]['position'] == [-0.0419, 0.2485, -0.0032]          # reference site A
+        assert m['sites'][0]['position'] == [-0.0419, 0.2485, -0.0032]  # reference site A
         assert (m['elbow_y'], m['wrist_y']) == (0.4383, -0.198)
         assert 380 <= len(m['vein_points']) <= 480
         assert not any('consent' in k for k in m), 'consent details must stay out of the public meta.json'
@@ -22,5 +28,25 @@ def test_demo_arm():
             assert (Path(tmp) / 'site/models/arm-04' / f).stat().st_size > 0
 
 
+def test_review_rule(monkeypatch):
+    from manavein import trace
+
+    real = trace.trace
+    monkeypatch.setattr(trace, 'trace', lambda R: (real(R)[0], 3))  # pretend only 3 segments were found
+    with tempfile.TemporaryDirectory() as tmp:
+        m = import_glb(
+            ROOT / 'samples/demo_arm.glb',
+            'arm-09',
+            site=Path(tmp) / 'site',
+            private=Path(tmp) / 'private',
+            sample=True,
+            front_from_photo=False,
+            consent_record={'captured_by': 'JZ'},
+        )
+        assert m['status'] == 'review' and m['sample'] is True and m['coverage']['front'] == 'generated'
+        assert json.loads((Path(tmp) / 'private/arm-09/consent.json').read_text())['captured_by'] == 'JZ'
+
+
 if __name__ == '__main__':
-    test_demo_arm(); print('ok')
+    test_demo_arm()
+    print('ok')

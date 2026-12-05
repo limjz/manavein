@@ -1,0 +1,9 @@
+.git
+.env
+.superpowers
+.claude
+pipeline/.venv
+storage
+private
+reference
+**/__pycache__
