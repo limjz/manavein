@@ -141,6 +141,12 @@ dialog h2{font-size:1.1rem;margin-bottom:8px}
 .honesty{font-size:.85rem;color:var(--muted);margin:10px 0 0}
 .choice{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-weight:400}
 .choice input{margin-top:4px}
+.req{color:var(--bad);font-weight:600}
+.req-note{margin:0;font-size:.82rem;color:var(--muted)}
+.example{margin:0}.example svg{width:100%;max-width:420px;display:block;border-radius:10px}
+.example figcaption{font-size:.85rem;color:var(--muted);margin-top:6px}
+dialog.cam{max-width:720px}
+.cam video{width:100%;border-radius:8px;background:#000;display:block;margin:8px 0}
 .icon-btn{display:inline-flex;align-items:center;gap:6px}
 .btn.danger{color:var(--bad);border-color:var(--bad);margin-top:12px}
 </style>
@@ -157,7 +163,7 @@ dialog h2{font-size:1.1rem;margin-bottom:8px}
 <dialog id="pass-dlg" aria-labelledby="pass-title">
   <form id="pass-form" class="form" style="border:0;padding:0" novalidate>
     <h2 id="pass-title">Lecturer mode</h2>
-    <div><label for="pass-in">Team passcode</label><div class="pw"><input id="pass-in" type="password" autocomplete="current-password" required><button type="button" id="pass-eye" class="eye" aria-label="Show passcode" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/><line id="eye-slash" x1="3" y1="3" x2="21" y2="21" class="hidden"/></svg></button></div><div class="err" id="pass-err"></div></div>
+    <div><label for="pass-in">Team passcode <span class="req" aria-hidden="true">*</span></label><div class="pw"><input id="pass-in" aria-required="true" type="password" autocomplete="current-password" required><button type="button" id="pass-eye" class="eye" aria-label="Show passcode" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/><line id="eye-slash" x1="3" y1="3" x2="21" y2="21" class="hidden"/></svg></button></div><div class="err" id="pass-err"></div></div>
     <div class="row"><button class="btn primary" type="submit">Unlock</button><button class="btn" type="button" id="pass-cancel">Cancel</button></div>
   </form>
 </dialog>
@@ -169,6 +175,13 @@ dialog h2{font-size:1.1rem;margin-bottom:8px}
     <div class="row"><button class="btn danger" type="submit">Delete</button><button class="btn" type="button" id="del-cancel">Cancel</button></div>
     <div class="err" id="del-err"></div>
   </form>
+</dialog>
+
+<dialog id="cam-dlg" class="cam" aria-labelledby="cam-title">
+  <h2 id="cam-title">Take photo</h2>
+  <video id="cam-video" autoplay playsinline muted></video>
+  <div class="row"><button class="btn primary" type="button" id="cam-snap">Snap</button><button class="btn" type="button" id="cam-cancel">Cancel</button></div>
+  <div class="err" id="cam-err"></div>
 </dialog>
 
 <main>
@@ -220,21 +233,23 @@ dialog h2{font-size:1.1rem;margin-bottom:8px}
   <div class="head"><div><h1>Capture</h1><p>One front photo becomes a 3D model with a vein map.</p></div></div>
   <form class="form" id="cap-1" novalidate>
     <div class="step-head">Step 1 of 6 · Consent</div>
+    <p class="req-note"><span class="req">*</span> Required</p>
     <div class="consent-text">
       <p>Read this to the volunteer. We take <b>one photo of the inner forearm</b> (no face). The photo is cut out to the arm only, location data is removed, and the cut-out is sent to <b>hi3d.ai (Math Magic, a company in China)</b> to build a 3D model.</p>
       <p>The 3D model and vein map are shown on a <b>public demo page</b> for phlebotomy training. Original photos are deleted 30 days after import. The volunteer can ask us to delete everything at any time.</p>
       <p>We store a volunteer code, never a name.</p>
     </div>
     <div class="two">
-      <div><label for="c-code">Volunteer code</label><input id="c-code" type="text" placeholder="V-005" autocomplete="off"><small>No names.</small><div class="err" id="c-code-err"></div></div>
-      <div><label for="c-by">Captured by (initials)</label><input id="c-by" type="text" maxlength="40" autocomplete="off"><div class="err" id="c-by-err"></div></div>
+      <div><label for="c-code">Volunteer code <span class="req" aria-hidden="true">*</span></label><input id="c-code" aria-required="true" type="text" placeholder="V-005" autocomplete="off"><small>No names.</small><div class="err" id="c-code-err"></div></div>
+      <div><label for="c-by">Captured by (initials) <span class="req" aria-hidden="true">*</span></label><input id="c-by" aria-required="true" type="text" maxlength="40" autocomplete="off"><div class="err" id="c-by-err"></div></div>
     </div>
-    <label class="check" style="margin:0;font-weight:400"><input type="checkbox" id="c-ok"> <span>The volunteer agreed to all of the above, including the public demo page (consent form v1.0).</span></label><div class="err" id="c-ok-err"></div>
+    <label class="check" style="margin:0;font-weight:400"><input type="checkbox" id="c-ok" aria-required="true"> <span><span class="req" aria-hidden="true">*</span> The volunteer agreed to all of the above, including the public demo page (consent form v1.0).</span></label><div class="err" id="c-ok-err"></div>
     <div><button class="btn primary" type="submit">Next</button></div>
   </form>
 
   <form class="form hidden" id="cap-2" novalidate>
     <div class="step-head">Step 2 of 6 · Set up the photo</div>
+    <p class="req-note"><span class="req">*</span> Tick every item</p>
     <ul class="checklist" id="guide">
       <li><label><input type="checkbox"> <span>Tourniquet on, about 7.5–10 cm above the elbow; fist made; arm resting 30–60 s.</span></label></li>
       <li><label><input type="checkbox"> <span>Arm on a plain, dark, matte cloth (no wood, no patterns).</span></label></li>
@@ -243,6 +258,21 @@ dialog h2{font-size:1.1rem;margin-bottom:8px}
       <li><label><input type="checkbox"> <span>Whole forearm, inner elbow and fist in the frame.</span></label></li>
       <li><label><input type="checkbox"> <span>Watches and jewellery removed.</span></label></li>
     </ul>
+    <figure class="example">
+      <svg viewBox="0 0 320 240" role="img" aria-labelledby="ex-cap">
+        <rect x="0" y="0" width="320" height="240" rx="10" fill="#2b2f36"/>
+        <g fill="#ffd54a" stroke="#ffd54a"><circle cx="160" cy="22" r="9"/><line x1="160" y1="36" x2="160" y2="52" stroke-width="2"/><line x1="140" y1="32" x2="132" y2="44" stroke-width="2"/><line x1="180" y1="32" x2="188" y2="44" stroke-width="2"/></g>
+        <path d="M60 112 Q60 88 92 90 L238 98 Q256 100 256 120 Q256 140 238 142 L92 150 Q60 152 60 128 Z" fill="#d9a07f"/>
+        <circle cx="268" cy="120" r="24" fill="#d9a07f"/>
+        <rect x="70" y="86" width="16" height="68" rx="4" fill="#3a7bd5"/>
+        <path d="M110 112 C150 108 190 120 236 114 M140 122 C170 132 200 128 236 126" stroke="#9c6a59" stroke-width="3" fill="none"/>
+        <g font-family="system-ui,sans-serif" font-size="11" fill="#fff">
+          <text x="176" y="26">light from above</text><text x="56" y="176">tourniquet</text>
+          <text x="118" y="176">inner elbow</text><text x="250" y="166">fist</text><text x="12" y="228">plain dark cloth</text>
+        </g>
+      </svg>
+      <figcaption id="ex-cap">Example: phone held straight above the inner arm, whole forearm in frame.</figcaption>
+    </figure>
     <div class="err" id="guide-err"></div>
     <div class="row"><button class="btn" type="button" data-back="1">Back</button><button class="btn primary" type="submit">Next</button></div>
   </form>
@@ -250,7 +280,7 @@ dialog h2{font-size:1.1rem;margin-bottom:8px}
   <form class="form hidden" id="cap-3" novalidate>
     <div class="step-head">Step 3 of 6 · Photo</div>
     <div class="row">
-      <label class="btn primary" for="ph-cam">Take photo</label><input id="ph-cam" class="hidden" type="file" accept="image/*" capture="environment">
+      <button class="btn primary" type="button" id="ph-take">Take photo</button><input id="ph-cam" class="hidden" type="file" accept="image/*" capture="environment">
       <label class="btn" for="ph-file">Choose file</label><input id="ph-file" class="hidden" type="file" accept="image/jpeg,image/png,image/webp,image/heic,.heic">
     </div>
     <small>JPEG, PNG, HEIC or WebP, up to 15 MB.</small>
@@ -290,14 +320,15 @@ dialog h2{font-size:1.1rem;margin-bottom:8px}
   <a class="back" href="#catalog">&larr; Back to catalog</a>
   <div class="head"><div><h1>Upload File</h1><p>Add a 3D arm made on the hi3d.ai website. The server checks the file, traces the veins and picks sites A–D.</p></div></div>
   <form class="form" id="upform" novalidate>
-    <div><label for="u-file">GLB file</label><input id="u-file" type="file" accept=".glb,model/gltf-binary"><small>.glb only, up to 50 MB, with a colour texture.</small><div class="err" id="u-file-err"></div></div>
+    <p class="req-note"><span class="req">*</span> Required</p>
+    <div><label for="u-file">GLB file <span class="req" aria-hidden="true">*</span></label><input id="u-file" aria-required="true" type="file" accept=".glb,model/gltf-binary"><small>.glb only, up to 50 MB, with a colour texture.</small><div class="err" id="u-file-err"></div></div>
     <div id="up-fields"></div>
     <div class="two">
-      <div><label for="u-code">Volunteer code</label><input id="u-code" type="text" placeholder="V-006" autocomplete="off"><small>No names.</small></div>
-      <div><label for="u-by">Uploaded by (initials)</label><input id="u-by" type="text" maxlength="40" autocomplete="off"></div>
+      <div><label for="u-code">Volunteer code <span class="req" aria-hidden="true">*</span></label><input id="u-code" aria-required="true" type="text" placeholder="V-006" autocomplete="off"><small>No names.</small></div>
+      <div><label for="u-by">Uploaded by (initials) <span class="req" aria-hidden="true">*</span></label><input id="u-by" aria-required="true" type="text" maxlength="40" autocomplete="off"></div>
     </div>
     <label class="check" style="margin:0;font-weight:400"><input type="checkbox" id="u-front" checked> <span>Made from one front photo of this arm (coverage: front from photo).</span></label>
-    <label class="check" style="margin:0;font-weight:400"><input type="checkbox" id="u-ok"> <span>The volunteer signed consent v1.0, including upload to hi3d.ai (China) and the public demo page.</span></label>
+    <label class="check" style="margin:0;font-weight:400"><input type="checkbox" id="u-ok" aria-required="true"> <span><span class="req" aria-hidden="true">*</span> The volunteer signed consent v1.0, including upload to hi3d.ai (China) and the public demo page.</span></label>
     <div class="row"><button class="btn primary" type="submit" id="u-go">Upload and trace</button></div>
     <div class="progress" id="u-prog" aria-live="polite"></div>
     <div class="err" id="u-err"></div>
