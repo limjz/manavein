@@ -2,6 +2,7 @@
 
 import datetime as dt
 import json
+import logging
 import re
 import shutil
 from pathlib import Path
@@ -51,8 +52,14 @@ def import_glb(
     vein_signal=None,
     site=SITE,
     private=PRIVATE,
-    log=print,
+    log=logging.getLogger(__name__).info,
+    sample=False,
+    front_from_photo=True,
+    model_type='flash',
+    consent_record=None,
 ):
+    """New arms start with a blank overview (title/desc/notes '') for the lecturer to fill in.
+    status: 'ready', 'none' (no veins) or 'review' (< 5 segments: model may be rotated, hidden from the catalog)."""
     glb = Path(glb)
     site = Path(site)
     arm_id = arm_id or next_id(site / 'models')
@@ -82,18 +89,24 @@ def import_glb(
     today = dt.date.today()
     meta = {
         'id': arm_id,
-        'title': title or arm_id.replace('arm-', 'Arm '),
+        'title': title or '',
         'desc': desc,
         'created': today.isoformat(),
         'arm_side': side,
         'tourniquet': True,
         'fist': True,
         'difficulty': difficulty,
-        'status': 'ready' if segments else 'none',
+        'status': 'none' if segments == 0 else 'review' if segments < 5 else 'ready',
+        'sample': sample,
         'views_used': ['front'],
-        'hi3d_model_type': 'flash',
+        'hi3d_model_type': model_type,
         'cutout_method': 'skin-grabcut-v1',
-        'coverage': {'front': 'photo', 'left': 'generated', 'right': 'generated', 'back': 'generated'},
+        'coverage': {
+            'front': 'photo' if front_from_photo else 'generated',
+            'left': 'generated',
+            'right': 'generated',
+            'back': 'generated',
+        },
         'vein_signal': vein_signal,
         'segments': segments,
         'elbow_y': S['elbowY'],
@@ -120,6 +133,7 @@ def import_glb(
                 'date': today.isoformat(),
                 'provider': 'hi3d.ai (Math Magic, China)',
                 'photos_deleted_by': (today + dt.timedelta(days=30)).isoformat(),
+                **(consent_record or {}),
             },
             indent=1,
         ),
@@ -135,7 +149,7 @@ def dump_meta(meta):
     return re.sub(r'\[\s+([-\d.e,\s]+?)\s+\]', lambda m: '[' + re.sub(r'\s+', ' ', m.group(1)) + ']', json.dumps(meta, indent=1))
 
 
-SUMMARY = ('id', 'title', 'desc', 'difficulty', 'status', 'arm_side', 'created', 'segments')
+SUMMARY = ('id', 'title', 'desc', 'difficulty', 'status', 'arm_side', 'created', 'segments', 'sample')
 
 
 def rebuild_catalog(site=SITE):

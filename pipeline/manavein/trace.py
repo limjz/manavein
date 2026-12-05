@@ -78,7 +78,8 @@ def bake(tex, uv, keep):
         if u < 0: continue
         cv2.circle(lay, (int(u*T), int((1-v)*T)), 5, 255, -1)
     lay = cv2.GaussianBlur(lay, (0, 0), 1.2).astype(np.float32)/255*0.85
-    return (tex*(1-lay[..., None])+np.array(VEIN_BGR)*lay[..., None]).astype(np.uint8)
+    # float32 keeps the 4096x4096x3 temporaries at half the memory of float64 (import peaked ~1.4 GB)
+    return (tex*(1-lay[..., None])+np.array(VEIN_BGR, np.float32)*lay[..., None]).astype(np.uint8)
 
 
 def auto_sites(R, sk):
