@@ -578,8 +578,6 @@ function route() {
   const h = location.hash.replace('#', '') || 'catalog';
   ['catalog', 'arm', 'capture', 'upload'].forEach((p) => show($('page-' + p), false));
   $('nav-cat').classList.toggle('on', h === 'catalog');
-  $('nav-cap').classList.toggle('on', h === 'capture');
-  $('nav-up').classList.toggle('on', h === 'upload');
   clearPin();
   app.placing = false;
   showSites(false);
