@@ -6,13 +6,13 @@
 <title>ManaVein Catalog</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
 /* Clinical training catalog: cool neutral canvas, teal accent, semantic status colours. Pages switched by hash. */
-:root{--bg:#f2f5f6;--panel:#fff;--ink:#14232a;--muted:#5a6c73;--line:#d3dee2;--accent:#0b7f8e;--accent-ink:#fff;--vein:#1c78d2;--warn:#9a5600;--warn-bg:#fbf0dc;--good:#1d7a46;--good-bg:#e3f3ea;--bad:#b3261e;--bad-bg:#fbe7e5;--tint:#e6f1f3;
---display:"Bricolage Grotesque",system-ui,sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e191e;--panel:#15252c;--ink:#e6eef1;--muted:#93a7ae;--line:#294049;--accent:#4fc3d4;--accent-ink:#042026;--vein:#6fb3ff;--warn:#e3a443;--warn-bg:#2b2412;--good:#74d19c;--good-bg:#12291d;--bad:#f2908a;--bad-bg:#2e1614;--tint:#173038;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0e191e;--panel:#15252c;--ink:#e6eef1;--muted:#93a7ae;--line:#294049;--accent:#4fc3d4;--accent-ink:#042026;--vein:#6fb3ff;--warn:#e3a443;--warn-bg:#2b2412;--good:#74d19c;--good-bg:#12291d;--bad:#f2908a;--bad-bg:#2e1614;--tint:#173038;color-scheme:dark}
+:root{--bg:#f2f5f6;--panel:#fff;--ink:#14232a;--muted:#5a6c73;--line:#d3dee2;--accent:#5b3a8e;--accent-ink:#fff;--vein:#5b3a8e;--needle:#2f6fd0;--stage:#dce3e8;--warn:#9a5600;--warn-bg:#fbf0dc;--good:#1d7a46;--good-bg:#e3f3ea;--bad:#b3261e;--bad-bg:#fbe7e5;--tint:#ede6f6;
+--display:"Atkinson Hyperlegible",system-ui,sans-serif;--body:"Atkinson Hyperlegible",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e191e;--panel:#15252c;--ink:#e6eef1;--muted:#93a7ae;--line:#294049;--accent:#b9a3e0;--accent-ink:#1d1030;--vein:#c4b0ea;--needle:#7fa8ec;--stage:#1d2a31;--warn:#e3a443;--warn-bg:#2b2412;--good:#74d19c;--good-bg:#12291d;--bad:#f2908a;--bad-bg:#2e1614;--tint:#2a2140;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e191e;--panel:#15252c;--ink:#e6eef1;--muted:#93a7ae;--line:#294049;--accent:#b9a3e0;--accent-ink:#1d1030;--vein:#c4b0ea;--needle:#7fa8ec;--stage:#1d2a31;--warn:#e3a443;--warn-bg:#2b2412;--good:#74d19c;--good-bg:#12291d;--bad:#f2908a;--bad-bg:#2e1614;--tint:#2a2140;color-scheme:dark}
 *{box-sizing:border-box}html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--body)}
 h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
@@ -36,7 +36,7 @@ main{max-width:1180px;margin:0 auto;padding:16px 20px 48px}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .btn.danger{border-color:var(--bad);color:var(--bad)}
 .btn[aria-pressed="true"]{border-color:var(--vein);color:var(--vein)}
-.pill{font:500 .74rem var(--mono);padding:3px 8px;border-radius:999px;border:1px solid;white-space:nowrap}
+.pill{font:700 .76rem var(--body);padding:3px 8px;border-radius:999px;border:1px solid;white-space:nowrap}
 .p-easy,.p-ready{color:var(--good);border-color:var(--good);background:var(--good-bg)}
 .p-medium,.p-review{color:var(--warn);border-color:var(--warn);background:var(--warn-bg)}
 .p-hard,.p-none{color:var(--bad);border-color:var(--bad);background:var(--bad-bg)}
@@ -78,9 +78,9 @@ model-viewer{width:100%;height:min(70vh,620px);background:var(--tint)}
 .hs{display:none;position:relative;width:22px;height:22px;background:none;border:0;padding:0;cursor:pointer}
 .hs.on{display:block}
 .hs i{display:block;width:22px;height:22px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);background:var(--vein)}
-.hs span{position:absolute;left:28px;top:50%;transform:translateY(-50%);font:600 .74rem var(--mono);background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:2px 7px;border-radius:6px;white-space:nowrap}
+.hs span{position:absolute;left:28px;top:50%;transform:translateY(-50%);font:700 .8rem var(--body);background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:2px 7px;border-radius:6px;white-space:nowrap}
 .hs.left span{left:auto;right:28px}
-.pin i{background:#e0457b}
+.pin i{background:var(--needle)}
 .fb{margin:0 10px 10px;border-radius:10px;padding:10px 12px;font-size:.92rem;border-left:4px solid var(--line);background:var(--bg)}
 .fb:empty{display:none}
 .fb.good{border-color:var(--good);background:var(--good-bg)}.fb.warn{border-color:var(--warn);background:var(--warn-bg)}.fb.bad{border-color:var(--bad);background:var(--bad-bg)}
@@ -97,7 +97,7 @@ dt{color:var(--muted)}dd{margin:0;font-variant-numeric:tabular-nums}
 .cov .gen{border-style:dashed;color:var(--muted)}
 .sites{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .site{display:flex;gap:8px;align-items:center;font-size:.9rem}
-.site code{font:600 .8rem var(--mono);background:var(--tint);padding:1px 7px;border-radius:5px}
+.site code{font:700 .85rem var(--body);color:var(--vein);background:var(--tint);padding:1px 7px;border-radius:5px}
 .check{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:.92rem}
 textarea{width:100%;min-height:76px;font:inherit;font-size:.92rem;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .lockmsg{font-size:.85rem;color:var(--muted)}
@@ -163,6 +163,42 @@ dialog.cam{max-width:720px}
 @media (max-width:640px){.grid.list .card p{display:none}.grid.list .card h2{flex:1}}
 .icon-btn{display:inline-flex;align-items:center;gap:6px}
 .btn.danger{color:var(--bad);border-color:var(--bad);margin-top:12px}
+/* arm page: option B (marker pen) */
+.armgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px;align-items:start}
+.viewcol{display:flex;flex-direction:column;gap:12px;min-width:0}
+.stage{position:relative;background:var(--stage);border:0;border-radius:14px;overflow:hidden}
+.stage model-viewer{width:100%;height:min(72vh,640px);background:var(--stage)}
+.tools{position:absolute;left:14px;top:14px;display:flex;flex-direction:column;gap:6px;background:var(--panel);border-radius:12px;padding:6px;box-shadow:0 1px 2px rgba(20,35,42,.14)}
+.tool{width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.tool:hover{background:var(--bg)}
+.tool[aria-pressed="true"]{background:var(--tint);color:var(--vein)}
+.tool.needle{background:var(--needle);color:#fff}
+.tool.needle[aria-pressed="true"]{box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--needle)}
+.stage .hint{position:absolute;left:auto;right:16px;top:16px;max-width:220px;margin:0;text-align:right;font-size:.88rem;color:var(--muted);background:none;border:0;pointer-events:none}
+.sliprow{display:flex;gap:10px;align-items:stretch}
+.sliprow .fb{flex:1;margin:0;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-left:1px solid var(--line);border-radius:12px;padding:14px 18px;font-size:1rem}
+.sliprow .fb:empty{display:flex}
+.sliprow .fb:empty::after{content:"Choose the needle tool, then tap the arm where you would insert.";color:var(--muted)}
+.sliprow .fb::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--line);flex:none;align-self:center}
+.sliprow .fb.good,.sliprow .fb.warn,.sliprow .fb.bad{background:var(--panel)}
+.sliprow .fb.good::before{background:var(--good)}.sliprow .fb.warn::before{background:var(--warn)}.sliprow .fb.bad::before{background:var(--bad)}
+.sliprow .fb b{display:inline}
+.armside{display:flex;flex-direction:column;gap:14px}
+.armside h1{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15}
+.armside > p{margin:0}
+#d-desc{color:var(--muted)}
+.cover{display:flex;gap:6px;align-items:center}
+.cov{width:26px;height:48px;border-radius:12px;border:2px dashed var(--muted);box-sizing:border-box}
+.cov.photo{background:var(--vein);border:0}
+.cover p{margin:0 0 0 8px;font-size:.95rem;line-height:1.4}
+.muted{color:var(--muted)}
+.palp{font-size:.95rem;color:var(--warn)}.palp.ok{color:var(--good)}
+.armside dl{border-top:1px solid var(--line);padding-top:14px;font-size:.95rem}
+.side-h{font-size:1.05rem}
+.armside .sites{margin-top:0}
+.armacts{border-top:1px solid var(--line);padding-top:14px}
+.armacts .btn.danger{margin-top:0}
+@media (max-width:860px){.armgrid{grid-template-columns:1fr}.stage model-viewer{height:60vh}}
 </style>
 </head>
 <body>
@@ -212,39 +248,43 @@ dialog.cam{max-width:720px}
 
 <section id="page-arm" class="hidden">
   <a class="back" href="#catalog">&larr; Back to catalog</a>
-  <div class="dhead"><div><h1 id="d-title"></h1><p id="d-desc"></p></div><div class="pills" id="d-pills"></div></div>
-  <div class="layout">
-    <div>
+  <div class="armgrid">
+    <div class="viewcol">
       <section class="stage" aria-label="3D arm viewer">
         <model-viewer id="mv" alt="3D arm model" camera-controls touch-action="pan-y" camera-orbit="0deg 80deg auto" shadow-intensity="0.6" exposure="1.05" interaction-prompt="none">
           <button class="hs" slot="hotspot-A" data-position="0 0 0" data-normal="0 0 1" type="button"><i></i><span>A</span></button>
           <button class="hs left" slot="hotspot-B" data-position="0 0 0" data-normal="0 0 1" type="button"><i></i><span>B</span></button>
           <button class="hs" slot="hotspot-C" data-position="0 0 0" data-normal="0 0 1" type="button"><i></i><span>C</span></button>
           <button class="hs" slot="hotspot-D" data-position="0 0 0" data-normal="0 0 1" type="button"><i></i><span>D</span></button>
-          <div class="hint" id="hint">Drag to rotate. Pinch or scroll to zoom.</div>
         </model-viewer>
-        <div class="bar">
-          <button class="btn" id="b-front" type="button">Front (scanned side)</button>
-          <button class="btn" id="b-veins" type="button" aria-pressed="false">Show vein map</button>
-          <button class="btn" id="b-sites" type="button" aria-pressed="false">Show sites A–D</button>
-          <button class="btn primary" id="b-pin" type="button" aria-pressed="false">Place pin</button>
-          <button class="btn" id="b-clear" type="button">Clear pin</button>
+        <div class="tools" role="toolbar" aria-label="Viewer tools" aria-orientation="vertical">
+          <button class="tool" id="b-front" type="button" aria-label="Front view (scanned side)" title="Front view (scanned side)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16"/></svg></button>
+          <button class="tool" id="b-veins" type="button" aria-pressed="false" aria-label="Vein map" title="Show vein map"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg></button>
+          <button class="tool" id="b-sites" type="button" aria-pressed="false" aria-label="Sites A to D" title="Show sites A–D"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/></svg></button>
+          <button class="tool needle" id="b-pin" type="button" aria-pressed="false" aria-label="Place needle" title="Place needle"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 4L9 15M7 17l-3 3M9 15l2 2-4 1 1-4z"/></svg></button>
         </div>
+        <p class="hint" id="hint">Drag to rotate. Pinch or scroll to zoom.</p>
+      </section>
+      <div class="sliprow">
         <div class="fb" id="fb" aria-live="polite"></div>
-      </section>
+        <button class="btn" id="b-clear" type="button">Clear needle</button>
+      </div>
     </div>
-    <div class="secs">
-      <section class="sec"><h2>Overview <button class="btn lect hidden" id="b-edit" type="button">Edit overview</button></h2>
-        <dl id="s-over"></dl>
-        <form id="edit-form" class="hidden" novalidate><div id="edit-fields"></div>
-          <label class="check"><input type="checkbox" id="e-palp"> <span>Checked by palpation</span></label>
-          <div class="row" style="margin-top:10px"><button class="btn primary" type="submit">Save</button><button class="btn" type="button" id="edit-cancel">Cancel</button></div>
-          <div class="err" id="edit-err"></div></form>
-        <div class="sites" id="s-sites"></div>
-        <p class="honesty" id="s-honest"></p>
-        <button class="btn danger lect hidden" id="b-del" type="button">Delete this arm</button>
-      </section>
-    </div>
+    <aside class="armside">
+      <h1 id="d-title"></h1>
+      <p id="d-desc"></p>
+      <div class="pills" id="d-pills"></div>
+      <div class="cover"><span class="cov" id="cov-front"></span><span class="cov"></span><p id="cov-text"></p></div>
+      <p class="palp" id="s-palp"></p>
+      <dl id="s-over"></dl>
+      <form id="edit-form" class="hidden" novalidate><div id="edit-fields"></div>
+        <label class="check"><input type="checkbox" id="e-palp"> <span>Checked by palpation</span></label>
+        <div class="row" style="margin-top:10px"><button class="btn primary" type="submit">Save</button><button class="btn" type="button" id="edit-cancel">Cancel</button></div>
+        <div class="err" id="edit-err"></div></form>
+      <h2 class="side-h">Practice sites</h2>
+      <div class="sites" id="s-sites"></div>
+      <div class="row lect hidden armacts"><button class="btn" id="b-edit" type="button">Edit overview</button><button class="btn danger" id="b-del" type="button">Delete this arm</button></div>
+    </aside>
   </div>
 </section>
 
