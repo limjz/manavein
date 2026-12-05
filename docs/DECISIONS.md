@@ -18,3 +18,8 @@ One line per decision not settled by PLAN.md.
 - 2026-12-05: Login/access control is open, tracked in `Pending/login.md` (recommended: Cloudflare Access in front of the site).
 - 2026-12-05: Deploy via Cloudflare Workers static assets (`wrangler.jsonc`, assets dir `site/`) instead of Pages; the owner's Cloudflare UI only offers Workers.
 - 2026-12-05: Owner's CLAUDE.md adopted as the working rules (copied to repo root). Overrides chosen by owner for the hackathon: hosting = Railway (not laptop + tunnel); auth = team passcode only (no accounts/DB); normalize = only the "< 5 segments -> needs review" rule; keep `site/` (backend goes in `backend/`), no Makefile. Quality gate included.
+- 2026-12-06: Live demo backend = FastAPI in `backend/app`, one Docker service on Railway with a volume at `/data` (arms, private captures/uploads, audit.log, credits.json). Repo arms are copied onto the volume at start.
+- 2026-12-06: Quality gate starting thresholds: arm ≥ 20 % of photo, sharpness (Laplacian variance at 900 px) ≥ 15, clipped ≤ 8 %, vein signal ≥ 25, skin colour on ≤ 2 photo borders. Calibrate on the first real photos.
+- 2026-12-06: Every lecturer route (capture, generate, jobs, credits, upload, edit) requires the team passcode server side; 5 wrong tries per minute per IP locks out for a minute. The Lecturer button asks for the passcode and checks it with the server.
+- 2026-12-06: Real hi3d runs need `HI3D_PROVIDER=hi3d` + all hi3d variables + typing GENERATE; credits counted in `/data/credits.json` (start 200, one run kept in reserve, deducted only after success).
+- 2026-12-06: Arms made with the mock provider are marked `sample: true` ("Sample (mock model)"); arms with < 5 traced segments get status `review` and are hidden from the catalog grid.

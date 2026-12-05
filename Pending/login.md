@@ -1,6 +1,6 @@
 # Pending: login / access control for the catalog site
 
-Status: **open**. Raised 2026-12-05. Not in the hackathon cut; decide before sharing the link beyond the team and judges.
+Status: **partly done** (2026-12-06): Lecturer mode is protected by a server-checked team passcode. Per-person accounts still open. Raised 2026-12-05. Not in the hackathon cut; decide before sharing the link beyond the team and judges.
 
 ## Problem
 - The site is static and public on Cloudflare Pages. Anyone with the link can open every arm: `model.glb`, `veinmap.jpg`, `meta.json`.
@@ -10,6 +10,10 @@ Status: **open**. Raised 2026-12-05. Not in the hackathon cut; decide before sha
 ## Already done
 - Consent details (volunteer code, consent date, form version, photo deletion date) are **not** in public files. They live in `private/<arm-id>/consent.json` on the team laptop (gitignored).
 - Current volunteer (Arm 04, a teammate) has agreed to have the arm on a public page. See docs/DECISIONS.md.
+
+## Done (2026-12-06)
+- Team passcode (`TEAM_PASSCODE`, Railway variable) checked on the server for every lecturer route; wrong-try lockout; refusal tests.
+- Limits: one shared secret (no per-person audit trail, no roles); if it leaks, change the variable.
 
 ## Options
 | Option | Effort | Protects the files? | Notes |
