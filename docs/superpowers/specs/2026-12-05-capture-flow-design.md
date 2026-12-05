@@ -7,6 +7,15 @@ Judges get one public live-demo URL where the whole system works: consent → ph
 arm cut-out → 3D model (hi3d.ai) → auto vein trace → new arm in the catalog with an empty overview the user fills in.
 Users: our team on stage; judges clicking the link afterwards.
 
+## Scope update (owner, 2026-12-06): keep it very simple
+- Catalog shows the uploaded 3D arms. Two ways in, both on the Lecturer page: **camera photo** (cut-out → hi3d → import) or
+  **Upload GLB** (server checks the file, traces, picks sites, imports).
+- The lecturer fills the **overview** (title, description, side, difficulty, notes) while creating the arm, and can edit it later.
+- Arm page: 3D model, **Show vein map**, **Show sites A–D**, pin practice (kept), one editable Overview card and one honesty
+  line ("Front from photo, other sides AI-generated · Not yet checked by palpation · N veins traced"). Other panels removed.
+- **Every lecturer route requires the team passcode** (capture, upload, generate, edit). Students only browse and practise.
+- Quiz / flashcards: later, after the Railway deploy.
+
 ## Goals / non-goals / anti-goals
 - Goals: one URL, full flow works for judges at zero cost (mock 3D), real hi3d run only by the team.
 - Non-goals: accounts/roles, database, multi-view, PCA normalize, tutorial, admin page, delete endpoint.
