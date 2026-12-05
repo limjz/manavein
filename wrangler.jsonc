@@ -1,0 +1,6 @@
+// Cloudflare Workers static-assets deploy: serves site/ as is (no build step).
+{
+  "name": "manavein",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./site" }
+}

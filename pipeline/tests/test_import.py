@@ -14,6 +14,8 @@ def test_demo_arm():
         assert m['sites'][0]['position'] == [-0.0419, 0.2485, -0.0032]          # reference site A
         assert (m['elbow_y'], m['wrist_y']) == (0.4383, -0.198)
         assert 380 <= len(m['vein_points']) <= 480
+        assert not any('consent' in k for k in m), 'consent details must stay out of the public meta.json'
+        assert (Path(tmp) / 'private/arm-04/consent.json').exists()
         cat = json.loads((Path(tmp) / 'site/catalog.json').read_text())
         assert [a['id'] for a in cat['arms']] == ['arm-04']
         for f in ('model.glb', 'veinmap.jpg', 'thumb.jpg', 'meta.json'):
