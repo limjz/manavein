@@ -1,0 +1,26 @@
+{
+ "arms": [
+  {
+   "id": "arm-01",
+   "title": "Arm 01: tourniquet, clear forearm veins",
+   "desc": "Good beginner arm. A long vein runs from the inner elbow down the forearm, with branches near the elbow.",
+   "difficulty": "easy",
+   "status": "ready",
+   "arm_side": "unknown",
+   "created": "2026-12-05",
+   "segments": 11,
+   "thumb": "models/arm-01/thumb.jpg"
+  },
+  {
+   "id": "arm-04",
+   "title": "Arm 04: tourniquet, overhead light (best scan)",
+   "desc": "Clearest scan so far. Several raised veins run from the inner elbow down the forearm and split in the middle. Good for comparing veins side by side.",
+   "difficulty": "easy",
+   "status": "ready",
+   "arm_side": "unknown",
+   "created": "2026-12-05",
+   "segments": 15,
+   "thumb": "models/arm-04/thumb.jpg"
+  }
+ ]
+}
