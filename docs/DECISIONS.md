@@ -23,3 +23,4 @@ One line per decision not settled by PLAN.md.
 - 2026-12-06: Every lecturer route (capture, generate, jobs, credits, upload, edit) requires the team passcode server side; 5 wrong tries per minute per IP locks out for a minute. The Lecturer button asks for the passcode and checks it with the server.
 - 2026-12-06: Real hi3d runs need `HI3D_PROVIDER=hi3d` + all hi3d variables + typing GENERATE; credits counted in `/data/credits.json` (start 200, one run kept in reserve, deducted only after success).
 - 2026-12-06: Arms made with the mock provider are marked `sample: true` ("Sample (mock model)"); arms with < 5 traced segments get status `review` and are hidden from the catalog grid.
+- 2026-12-06: Owner asked to remove the top 'Training use only, not for patient care' banner (overrides the CLAUDE.md every-page rule for the demo).

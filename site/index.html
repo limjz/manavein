@@ -31,8 +31,6 @@ a{color:var(--accent)}
 .role{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .role button{font:500 .85rem var(--body);border:0;background:transparent;color:var(--muted);padding:6px 12px;cursor:pointer}
 .role button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
-.banner{max-width:1180px;margin:12px auto 0;padding:0 20px;font-size:.85rem;color:var(--muted)}
-.banner b{color:var(--warn)}
 main{max-width:1180px;margin:0 auto;padding:16px 20px 48px}
 .btn{font:500 .9rem var(--body);border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 14px;border-radius:8px;cursor:pointer;text-decoration:none;display:inline-block}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
@@ -149,7 +147,6 @@ dialog h2{font-size:1.1rem;margin-bottom:8px}
     <button type="button" id="r-stu" aria-pressed="true">Student</button><button type="button" id="r-lec" aria-pressed="false">Lecturer</button>
   </div>
 </div></header>
-<p class="banner"><b>Training use only, not for patient care.</b> Arms are AI-generated 3D models (hi3d.ai) of real, consenting volunteers. Vein maps are traced automatically from raised veins and are not yet confirmed by palpation.</p>
 
 <dialog id="pass-dlg" aria-labelledby="pass-title">
   <form id="pass-form" class="form" style="border:0;padding:0" novalidate>
@@ -274,7 +271,8 @@ dialog h2{font-size:1.1rem;margin-bottom:8px}
 </section>
 
 <section id="page-upload" class="hidden wiz">
-  <div class="head"><div><h1>Upload a GLB</h1><p>Add a 3D arm made on the hi3d.ai website. The server checks the file, traces the veins and picks sites A–D.</p></div></div>
+  <a class="back" href="#catalog">&larr; Back to catalog</a>
+  <div class="head"><div><h1>Upload File</h1><p>Add a 3D arm made on the hi3d.ai website. The server checks the file, traces the veins and picks sites A–D.</p></div></div>
   <form class="form" id="upform" novalidate>
     <div><label for="u-file">GLB file</label><input id="u-file" type="file" accept=".glb,model/gltf-binary"><small>.glb only, up to 50 MB, with a colour texture.</small><div class="err" id="u-file-err"></div></div>
     <div id="up-fields"></div>
