@@ -375,7 +375,31 @@ async function openArm(id) {
   if (mv.getAttribute('src') !== src) mv.setAttribute('src', src);
   renderArm(m);
   quiz.load(m);
+  markNoData();
+  if (app.lesson) {
+    app.lesson = false;
+    setFb('warn', 'Lesson 1: find the median cubital vein. ', 'Turn on the vein map and find the vein labelled "Median cubital" crossing the inner elbow. Then place the needle on it.');
+  }
 }
+
+// Lesson 1 needs an arm where a median cubital vein was traced.
+$('lesson-1').addEventListener('click', async () => {
+  $('lesson-err').textContent = '';
+  try {
+    const { arms } = await api('catalog.json');
+    for (const a of arms) {
+      const m = await api(`models/${a.id}/meta.json`);
+      if ((m.vessels || []).some((v) => v.name === 'median_cubital')) {
+        app.lesson = true;
+        location.hash = '#' + a.id;
+        return;
+      }
+    }
+    $('lesson-err').textContent = 'No arm in the catalog has a traced median cubital vein yet.';
+  } catch (e) {
+    $('lesson-err').textContent = e.message;
+  }
+});
 
 mv.addEventListener('load', () => {
   app.origTex = null;
@@ -389,6 +413,25 @@ $('b-front').addEventListener('click', () => {
   mv.cameraTarget = 'auto auto auto';
 });
 $('b-veins').addEventListener('click', () => setVeins(!app.veinOn));
+
+// Scrolling the page over the viewer must scroll, not zoom: only Ctrl+wheel reaches model-viewer.
+// Capture phase on the host runs before model-viewer's own listener inside its shadow DOM.
+mv.addEventListener('wheel', (e) => { if (!e.ctrlKey) e.stopPropagation(); }, { capture: true });
+function zoom(f) {
+  const o = mv.getCameraOrbit();
+  mv.cameraOrbit = `${o.theta}rad ${o.phi}rad ${o.radius * f}m`;
+}
+$('z-in').addEventListener('click', () => zoom(0.8));
+$('z-out').addEventListener('click', () => zoom(1.25));
+
+// Only the front came from the photo: grey the model and say so when another side faces the viewer.
+function markNoData() {
+  if (!app.arm) return;
+  const fromPhoto = app.arm.coverage && app.arm.coverage.front === 'photo';
+  const deg = Math.abs((((mv.getCameraOrbit().theta * 180) / Math.PI + 540) % 360) - 180);
+  mv.parentElement.classList.toggle('nodata', !fromPhoto || deg > 75);
+}
+mv.addEventListener('camera-change', markNoData);
 $('b-sites').addEventListener('click', () => showSites($('b-sites').getAttribute('aria-pressed') !== 'true'));
 $('b-pin').addEventListener('click', () => {
   app.placing = !app.placing;
@@ -402,10 +445,10 @@ function clearPin() {
 }
 $('b-clear').addEventListener('click', clearPin);
 const VEIN_NOTE = {
-  median_cubital: 'Median cubital: crosses the elbow, joins cephalic and basilic. First choice.',
-  cephalic: 'Cephalic: thumb side. Second choice.',
-  basilic: 'Basilic: little-finger side. Last resort.',
-  median_antebrachial: 'Median antebrachial: mid-forearm.',
+  median_cubital: 'Median cubital vein: crosses the roof of the cubital fossa, joining the cephalic and basilic veins. First choice.',
+  cephalic: 'Cephalic vein: lateral (thumb) side. Second choice.',
+  basilic: 'Basilic vein: medial (little-finger) side. Last choice.',
+  median_antebrachial: 'Median antebrachial vein: runs down the middle of the forearm (present in some people).',
 };
 const FOREARM_TEXT =
   "Forearm veins are an acceptable alternative when antecubital veins aren't suitable. Usually smaller: anchor firmly, expect more discomfort.";
