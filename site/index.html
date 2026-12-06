@@ -253,6 +253,22 @@ dialog.cam{max-width:720px}
 .lesson{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:12px 16px;margin-bottom:14px}
 .lesson b{font:600 1.15rem var(--serif)}
 .lesson .err{flex-basis:100%;margin:0}
+.casebank{margin-top:40px;border-top:1px solid var(--line);padding-top:24px;max-width:860px}
+.cb-scope{font-size:.85rem;color:var(--muted);margin:0 0 4px}
+.cbhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.cbhead h2{font-size:1.5rem}
+.cb-list{margin:0;padding-left:1.4em;display:grid;gap:14px}
+.cb-item{padding-left:4px}
+.cb-item .cb-q{margin:0 0 4px;font-weight:700}
+.cb-item details{color:var(--muted);font-size:.95rem}
+.cb-item summary{cursor:pointer;width:max-content}
+.cb-item details p{margin:6px 0 0}
+.cb-item .row{margin-top:8px}
+.casebank .form{margin-bottom:20px;max-width:none}
+.cb-fs{border:0;padding:0;margin:0;display:grid;gap:8px}
+.cb-fs legend{font-weight:700;margin-bottom:6px}
+.cb-opt{display:flex;gap:10px;align-items:center}
+.cb-opt input[type=text]{flex:1}
 .platetext .quiz{margin-top:4px}
 .veins-h{font:600 1.1rem var(--serif);margin:6px 0 0;border-top:1px solid var(--line);padding-top:14px}
 </style>
@@ -292,7 +308,7 @@ dialog.cam{max-width:720px}
 
 <main>
 <section id="page-catalog">
-  <div class="head"><div><h1>Arm catalog</h1></div>
+  <div class="head"><div><h1>Catalog</h1></div>
     <div class="row lect hidden"><a class="btn primary icon-btn" href="#capture"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Capture</a><a class="btn" href="#upload">Upload GLB</a></div></div>
   <div class="lesson"><b>Lesson 1: find the median cubital vein</b><button class="btn primary" type="button" id="lesson-1">Start</button><div class="err" id="lesson-err"></div></div>
   <div class="views" role="group" aria-label="Catalog view">
@@ -363,6 +379,21 @@ dialog.cam{max-width:720px}
       <p class="hint hidden" id="hint"></p>
     </figure>
   </div>
+  <section class="casebank" aria-labelledby="cb-title">
+    <div class="cbhead"><h2 id="cb-title">Quiz cases</h2><button class="btn primary hidden" type="button" id="cb-new">New case</button></div>
+    <div class="err" id="cb-err"></div>
+    <form class="form hidden" id="cb-form" novalidate>
+      <h3 id="cb-form-title">New case</h3>
+      <label for="cb-question">Question <span class="req" aria-hidden="true">*</span></label>
+      <textarea id="cb-question" maxlength="500" rows="2"></textarea>
+      <fieldset class="cb-fs"><legend>Answer options (pick the correct one) <span class="req" aria-hidden="true">*</span></legend><div id="cb-options"></div></fieldset>
+      <label for="cb-explain">Explanation <span class="req" aria-hidden="true">*</span></label>
+      <textarea id="cb-explain" maxlength="1500" rows="3"></textarea>
+      <div class="row"><button class="btn primary" type="submit">Save case</button><button class="btn" type="button" id="cb-cancel">Cancel</button></div>
+      <div class="err" id="cb-form-err"></div>
+    </form>
+    <ol class="cb-list" id="cb-list"></ol>
+  </section>
   <footer class="disclaimer">For training only. Not for guiding needles on patients.</footer>
 </section>
 
