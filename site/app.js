@@ -226,10 +226,10 @@ function renderMarks(m) {
     const out = (edge) => (edge === 'view_right' ? 'to-right' : 'to-left');
     addMark('side ' + out(thumb), 'Thumb side', m.edges[thumb]);
     addMark('side ' + out(little), 'Little-finger side', m.edges[little]);
+    // orientation hint only: fade out so it doesn't sit on the arm
+    clearTimeout(app.sideTimer);
+    app.sideTimer = setTimeout(() => mv.querySelectorAll('.mark.side').forEach((x) => x.classList.add('gone')), 10000);
   }
-  $('s-side').textContent = known
-    ? `Thumb side ↔ little-finger side: the thumb side is on the ${m.arm_side === 'left' ? 'right' : 'left'} in the front view.`
-    : 'Arm side not recorded, so the thumb side is unknown.';
   const toThumb = thumb === 'view_right' ? 'to-right' : 'to-left';
   const toLittle = thumb === 'view_right' ? 'to-left' : 'to-right';
   const lean = { median_cubital: 'to-up', cephalic: toThumb, basilic: toLittle, median_antebrachial: 'to-down' };
@@ -435,18 +435,24 @@ function markNoData() {
 }
 mv.addEventListener('camera-change', markNoData);
 $('b-sites').addEventListener('click', () => showSites($('b-sites').getAttribute('aria-pressed') !== 'true'));
-$('b-pin').addEventListener('click', () => {
-  app.placing = !app.placing;
-  $('b-pin').setAttribute('aria-pressed', String(app.placing));
+// Needle mode stays on until "Remove needle": each tap moves the pin and gives new feedback.
+function setNeedle(on) {
+  app.placing = on;
+  $('b-pin').setAttribute('aria-pressed', String(on));
+  $('b-pin').textContent = on ? 'Remove needle' : 'Place needle';
   $('hint').textContent = 'Tap the arm where the needle goes in.';
-  show($('hint'), app.placing);
-});
+  show($('hint'), on);
+  if (!on) clearPin();
+}
+$('b-pin').addEventListener('click', () => setNeedle(!app.placing));
 function clearPin() {
   if (app.pin) app.pin.remove();
   app.pin = null;
   setFb();
 }
-$('b-clear').addEventListener('click', clearPin);
+// a drag to rotate the arm also ends in a click: only a still tap places the needle
+let downAt = null;
+mv.addEventListener('pointerdown', (e) => (downAt = [e.clientX, e.clientY]));
 const VEIN_NOTE = {
   median_cubital: 'Median cubital vein: crosses the roof of the cubital fossa, joining the cephalic and basilic veins. First choice.',
   cephalic: 'Cephalic vein: lateral (thumb) side. Second choice.',
@@ -482,6 +488,7 @@ document.querySelectorAll('.hs').forEach((h) =>
 );
 mv.addEventListener('click', (e) => {
   if (!app.placing || !app.arm) return;
+  if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
   const hit = mv.positionAndNormalFromPoint(e.clientX, e.clientY); // client coordinates (PLAN problem table)
   if (!hit) {
     setFb('warn', 'Missed the arm. ', 'Tap directly on the skin surface.');
@@ -496,9 +503,6 @@ mv.addEventListener('click', (e) => {
   pin.append(el('i'), el('span', null, 'Your site'));
   mv.append(pin);
   app.pin = pin;
-  app.placing = false;
-  $('b-pin').setAttribute('aria-pressed', 'false');
-  show($('hint'), false);
   const a = app.arm;
   const p = hit.position;
   const L = a.elbow_y - a.wrist_y;
@@ -534,9 +538,7 @@ const quiz = initQuiz({
   clearArm() {
     if (app.veinOn) setVeins(false);
     showSites(false);
-    clearPin();
-    app.placing = false;
-    $('b-pin').setAttribute('aria-pressed', 'false');
+    setNeedle(false);
   },
   frontView: () => $('b-front').click(),
 });
@@ -879,8 +881,7 @@ function route() {
   ['catalog', 'arm', 'capture', 'upload'].forEach((p) => show($('page-' + p), false));
   $('nav-cat').classList.toggle('on', h === 'catalog');
   if (h !== 'capture') tqRelease('You left the capture page.');
-  clearPin();
-  app.placing = false;
+  setNeedle(false);
   showSites(false);
   closeEdit();
   quiz.close();
