@@ -35,3 +35,4 @@ One line per decision not settled by PLAN.md.
 - 2026-12-06: Viewer zoom: mouse wheel scrolls the page; zoom with Ctrl+wheel, pinch or the +/− buttons (team review P3).
 - 2026-12-06: AI-generated sides: the model turns grey with a "No scan data" badge when the camera is more than 75° from the front (photo) view; per-texel greying would need coverage data we don't have.
 - 2026-12-06: Lesson 1 opens the first catalog arm with a traced median cubital vein. No "Hard" arm added: it needs a real scan (a lecturer can set Hard in Edit overview). GLB compression skipped: repo models are 2.3–2.9 MB, under the 10 MB target.
+- 2026-12-06: Two typefaces only: Source Serif 4 for headings, Atkinson Hyperlegible for everything else (IBM Plex Mono dropped). "Sites A–D" button renamed "Puncture sites"; the site list shows only while it is on.

@@ -172,7 +172,7 @@ async function renderGrid() {
     const m = el('div', 'meta');
     m.append(pill('p-' + (a.difficulty === 'unrated' ? 'review' : a.difficulty), DIFF[a.difficulty]), pill('p-' + a.status, STATUS[a.status]));
     if (a.sample) m.append(el('span', 'sample', 'Sample (mock model)'));
-    m.append(el('small', null, SIDE[a.arm_side] + ' · ' + a.created));
+    if (a.arm_side in { left: 1, right: 1 }) m.append(el('small', null, SIDE[a.arm_side] + ' arm'));
     b.append(m);
     c.append(im, b);
     g.append(c);
@@ -204,6 +204,7 @@ function setFb(cls, title, text) {
 function showSites(on) {
   document.querySelectorAll('.hs:not(.pin)').forEach((h) => h.classList.toggle('on', on && !h.dataset.missing));
   $('b-sites').setAttribute('aria-pressed', String(on));
+  show($('s-sites'), on);
 }
 let markSeq = 0;
 function addMark(cls, text, at) {
@@ -256,6 +257,7 @@ async function setVeins(on) {
     slot.setTexture(on ? app.veinTex : app.origTex);
     app.veinOn = on;
     mv.querySelectorAll('.mark.vein').forEach((x) => show(x, on));
+    show($('vein-key'), on);
     $('b-veins').setAttribute('aria-pressed', String(on));
     $('b-veins').title = on ? 'Hide vein map' : 'Show vein map';
   } catch {
@@ -436,7 +438,8 @@ $('b-sites').addEventListener('click', () => showSites($('b-sites').getAttribute
 $('b-pin').addEventListener('click', () => {
   app.placing = !app.placing;
   $('b-pin').setAttribute('aria-pressed', String(app.placing));
-  $('hint').textContent = app.placing ? 'Tap the arm where you would insert the needle.' : 'Drag to rotate. Pinch or scroll to zoom.';
+  $('hint').textContent = 'Tap the arm where the needle goes in.';
+  show($('hint'), app.placing);
 });
 function clearPin() {
   if (app.pin) app.pin.remove();
@@ -495,7 +498,7 @@ mv.addEventListener('click', (e) => {
   app.pin = pin;
   app.placing = false;
   $('b-pin').setAttribute('aria-pressed', 'false');
-  $('hint').textContent = 'Drag to rotate. Pinch or scroll to zoom.';
+  show($('hint'), false);
   const a = app.arm;
   const p = hit.position;
   const L = a.elbow_y - a.wrist_y;
