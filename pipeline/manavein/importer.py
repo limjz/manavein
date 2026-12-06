@@ -79,8 +79,14 @@ def apply_names(meta):
 
 
 def next_id(models=SITE / 'models'):
+    """Never reuses a deleted arm's id: browsers and model-viewer cache models by URL, so a reused id
+    showed the deleted arm's model. models/.last_id keeps the highest id ever given out."""
+    last = models / '.last_id'
     nums = [int(m.group(1)) for p in models.glob('arm-*') if (m := re.fullmatch(r'arm-(\d+)', p.name))]
-    return f'arm-{max(nums, default=0) + 1:02d}'
+    n = max([*nums, int(last.read_text()) if last.exists() else 0]) + 1
+    models.mkdir(parents=True, exist_ok=True)
+    last.write_text(str(n))
+    return f'arm-{n:02d}'
 
 
 def thumbnail(img, mask, size=480):
