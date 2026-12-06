@@ -32,3 +32,6 @@ One line per decision not settled by PLAN.md.
 - 2026-12-06: Capture has a 60 s tourniquet countdown, then a 2 min wait before it can restart.
 - 2026-12-06: Case quiz: cases are data in `site/cases.json` (owner's answers; wrong options written by Claude, awaiting medical review). Highlights are SVG over model-viewer following per-segment 3D paths, because the arm is one textured mesh. Nerve, brachial artery, missing median cubital, IV site, swelling and affected skin are drawn as captioned illustrations, not scan results; elbow illustrations are anchored on site A.
 - 2026-12-06: At startup, repo arms already on the volume get the new vein data if their model.glb is byte-identical (owner approved; replaces "live arms are not migrated"). Lecturer edits are kept.
+- 2026-12-06: Viewer zoom: mouse wheel scrolls the page; zoom with Ctrl+wheel, pinch or the +/− buttons (team review P3).
+- 2026-12-06: AI-generated sides: the model turns grey with a "No scan data" badge when the camera is more than 75° from the front (photo) view; per-texel greying would need coverage data we don't have.
+- 2026-12-06: Lesson 1 opens the first catalog arm with a traced median cubital vein. No "Hard" arm added: it needs a real scan (a lecturer can set Hard in Edit overview). GLB compression skipped: repo models are 2.3–2.9 MB, under the 10 MB target.
