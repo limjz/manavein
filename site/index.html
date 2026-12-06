@@ -254,7 +254,7 @@ dialog.cam{max-width:720px}
 .lesson b{font:600 1.15rem var(--serif)}
 .lesson .err{flex-basis:100%;margin:0}
 .platetext .quiz{margin-top:4px}
-.veins-h{font:600 1.1rem var(--serif);margin:6px 0 0}
+.veins-h{font:600 1.1rem var(--serif);margin:6px 0 0;border-top:1px solid var(--line);padding-top:14px}
 </style>
 </head>
 <body>
@@ -316,7 +316,6 @@ dialog.cam{max-width:720px}
         <button class="btn" id="b-sites" type="button" aria-pressed="false">Puncture sites</button>
       </div>
       <div class="fb" id="fb" aria-live="polite"></div>
-      <button class="linkbtn" id="b-clear" type="button">Clear needle</button>
       <dl id="s-over"></dl>
       <form id="edit-form" class="hidden" novalidate><div id="edit-fields"></div>
         <label class="check"><input type="checkbox" id="e-palp"> <span>Checked by palpation</span></label>
@@ -324,7 +323,6 @@ dialog.cam{max-width:720px}
         <div class="err" id="edit-err"></div></form>
       <h2 class="veins-h">Named veins</h2>
       <div class="sites" id="s-veins"></div>
-      <p class="honesty" id="s-side"></p>
       <section class="quiz" aria-labelledby="q-title">
         <div class="qhead"><h2 id="q-title">Case quiz</h2><span class="step-head" id="q-step"></span></div>
         <p class="muted hidden" id="q-intro"></p>
