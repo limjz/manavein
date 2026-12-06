@@ -17,5 +17,10 @@ def test_whole_forearm_in_frame_is_big_enough():
     assert 'Move closer' not in quality.check(*_frame(0.12))['reasons']
 
 
+def test_arm_across_portrait_photo_is_big_enough():
+    # owner photo: forearm across a portrait shot covered 7.2% of the frame, vein signal 13x the gate
+    assert 'Move closer' not in quality.check(*_frame(0.065))['reasons']
+
+
 def test_tiny_arm_still_rejected():
     assert 'Move closer' in quality.check(*_frame(0.04))['reasons']
