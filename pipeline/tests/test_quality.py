@@ -33,11 +33,12 @@ def test_flat_arm_low_vein_signal():
     assert any(r.startswith('No visible veins') for r in flat['reasons'])
 
 
-def test_skin_coloured_background_fails():
+def test_light_background_not_refused():
+    # owner photo: white desk and beige wall looked 'skin-coloured' at the photo edges and blocked a good arm
     img = arm_photo()
-    img[(img == (55, 50, 48)).all(axis=2)] = (118, 148, 200)  # cloth replaced by a skin-like surface
+    img[(img == (55, 50, 48)).all(axis=2)] = (118, 148, 200)
     q = quality.check(img, _ellipse_mask(img))
-    assert 'Use a plain cloth' in q['reasons']
+    assert 'Use a plain cloth' not in q['reasons']
 
 
 def test_tap_off_arm_raises():
