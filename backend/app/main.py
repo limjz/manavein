@@ -45,6 +45,8 @@ async def security_headers(request, call_next):
     resp.headers['Content-Security-Policy'] = CSP
     resp.headers['X-Content-Type-Options'] = 'nosniff'
     resp.headers['Referrer-Policy'] = 'same-origin'
+    # revalidate every time (cheap 304 via ETag) so a deploy reaches browsers at once
+    resp.headers.setdefault('Cache-Control', 'no-cache')
     return resp
 
 

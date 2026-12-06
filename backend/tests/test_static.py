@@ -26,3 +26,7 @@ def test_security_headers(client):
     assert "script-src 'self' https://cdn.jsdelivr.net" in r.headers['content-security-policy']
     assert r.headers['x-content-type-options'] == 'nosniff'
     assert r.headers['referrer-policy'] == 'same-origin'
+
+
+def test_pages_revalidate(client):
+    assert client.get('/app.js').headers['cache-control'] == 'no-cache'

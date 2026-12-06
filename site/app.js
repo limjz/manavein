@@ -209,12 +209,11 @@ function renderArm(m) {
   p.replaceChildren(pill('p-' + m.status, STATUS[m.status]));
   if (m.sample) p.append(el('span', 'sample', 'Sample (mock model)'));
   const fromPhoto = m.coverage && m.coverage.front === 'photo';
-  $('cov-front').classList.toggle('photo', !!fromPhoto);
-  const cov = $('cov-text');
-  cov.replaceChildren(fromPhoto ? 'Front from photo' : 'No side from a photo', el('br'));
-  cov.append(el('span', 'muted', fromPhoto ? 'Back and sides AI-generated' : 'All sides AI-generated'));
-  $('s-palp').textContent = m.palpation_checked ? 'Checked by palpation' : 'Not yet checked by palpation';
-  $('s-palp').classList.toggle('ok', !!m.palpation_checked);
+  $('s-caption').textContent =
+    `${{ left: 'Left forearm', right: 'Right forearm' }[m.arm_side] || 'Forearm'}, tourniquet applied, fist made. ` +
+    (fromPhoto ? 'Front from the photo; the other sides are AI-generated. ' : 'All sides AI-generated. ') +
+    `${m.segments} vein segments traced. ` +
+    (m.palpation_checked ? 'Checked by palpation.' : 'Not yet checked by palpation.');
   dl('s-over', [
     ['Difficulty', DIFF[m.difficulty]],
     ['Arm', SIDE[m.arm_side]],
@@ -224,15 +223,17 @@ function renderArm(m) {
   ]);
   const s = $('s-sites');
   s.replaceChildren();
+  const VERDICT = { good: ['v-good', 'Good first choice'], acceptable: ['v-ok', 'Acceptable'], possible: ['v-ok', 'Possible, veins roll'], avoid: ['v-avoid', 'Avoid'] };
   m.sites.forEach((x) => {
-    const r = el('div', 'site');
-    r.append(el('code', null, x.key), el('span', null, x.label), pill(x.verdict === 'good' ? 'p-ready' : x.verdict === 'avoid' ? 'p-none' : 'p-review', x.verdict));
-    s.append(r);
+    const [cls, txt] = VERDICT[x.verdict] || ['', x.verdict];
+    const li = el('li');
+    li.append(el('b', null, x.key), document.createTextNode(x.label), el('br'), el('span', cls, txt));
+    s.append(li);
   });
   (m.missing_sites || []).forEach((k) => {
-    const r = el('div', 'site');
-    r.append(el('code', null, k), el('span', 'lockmsg', 'No traced vein in this band, so no site was placed.'));
-    s.append(r);
+    const li = el('li', 'missing');
+    li.append(el('b', null, k), document.createTextNode('No traced vein here, so no site was placed.'));
+    s.append(li);
   });
   show($('b-edit'), app.role === 'lecturer');
   show($('b-del'), app.role === 'lecturer');

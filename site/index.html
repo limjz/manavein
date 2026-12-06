@@ -6,13 +6,13 @@
 <title>ManaVein Catalog</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
 /* Clinical training catalog: cool neutral canvas, teal accent, semantic status colours. Pages switched by hash. */
-:root{--bg:#f2f5f6;--panel:#fff;--ink:#14232a;--muted:#5a6c73;--line:#d3dee2;--accent:#5b3a8e;--accent-ink:#fff;--vein:#5b3a8e;--needle:#2f6fd0;--stage:#dce3e8;--warn:#9a5600;--warn-bg:#fbf0dc;--good:#1d7a46;--good-bg:#e3f3ea;--bad:#b3261e;--bad-bg:#fbe7e5;--tint:#ede6f6;
+:root{--bg:#eef1f3;--panel:#fff;--ink:#14232a;--muted:#5a6c73;--line:#d3dee2;--accent:#1e2a31;--accent-ink:#fff;--vein:#24506b;--needle:#c2410c;--stage:transparent;--serif:"Source Serif 4",Georgia,serif;--warn:#9a5600;--warn-bg:#fbf0dc;--good:#1d7a46;--good-bg:#e3f3ea;--bad:#b3261e;--bad-bg:#fbe7e5;--tint:#e1e8ec;
 --display:"Atkinson Hyperlegible",system-ui,sans-serif;--body:"Atkinson Hyperlegible",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e191e;--panel:#15252c;--ink:#e6eef1;--muted:#93a7ae;--line:#294049;--accent:#b9a3e0;--accent-ink:#1d1030;--vein:#c4b0ea;--needle:#7fa8ec;--stage:#1d2a31;--warn:#e3a443;--warn-bg:#2b2412;--good:#74d19c;--good-bg:#12291d;--bad:#f2908a;--bad-bg:#2e1614;--tint:#2a2140;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0e191e;--panel:#15252c;--ink:#e6eef1;--muted:#93a7ae;--line:#294049;--accent:#b9a3e0;--accent-ink:#1d1030;--vein:#c4b0ea;--needle:#7fa8ec;--stage:#1d2a31;--warn:#e3a443;--warn-bg:#2b2412;--good:#74d19c;--good-bg:#12291d;--bad:#f2908a;--bad-bg:#2e1614;--tint:#2a2140;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e191e;--panel:#15252c;--ink:#e6eef1;--muted:#93a7ae;--line:#294049;--accent:#e6eef1;--accent-ink:#0e191e;--vein:#8fb8d4;--needle:#f08a4b;--stage:transparent;--warn:#e3a443;--warn-bg:#2b2412;--good:#74d19c;--good-bg:#12291d;--bad:#f2908a;--bad-bg:#2e1614;--tint:#1d2c33;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e191e;--panel:#15252c;--ink:#e6eef1;--muted:#93a7ae;--line:#294049;--accent:#e6eef1;--accent-ink:#0e191e;--vein:#8fb8d4;--needle:#f08a4b;--stage:transparent;--warn:#e3a443;--warn-bg:#2b2412;--good:#74d19c;--good-bg:#12291d;--bad:#f2908a;--bad-bg:#2e1614;--tint:#1d2c33;color-scheme:dark}
 *{box-sizing:border-box}html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--body)}
 h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
@@ -163,42 +163,35 @@ dialog.cam{max-width:720px}
 @media (max-width:640px){.grid.list .card p{display:none}.grid.list .card h2{flex:1}}
 .icon-btn{display:inline-flex;align-items:center;gap:6px}
 .btn.danger{color:var(--bad);border-color:var(--bad);margin-top:12px}
-/* arm page: option B (marker pen) */
-.armgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px;align-items:start}
-.viewcol{display:flex;flex-direction:column;gap:12px;min-width:0}
-.stage{position:relative;background:var(--stage);border:0;border-radius:14px;overflow:hidden}
-.stage model-viewer{width:100%;height:min(72vh,640px);background:var(--stage)}
-.tools{position:absolute;left:14px;top:14px;display:flex;flex-direction:column;gap:6px;background:var(--panel);border-radius:12px;padding:6px;box-shadow:0 1px 2px rgba(20,35,42,.14)}
-.tool{width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer}
-.tool:hover{background:var(--bg)}
-.tool[aria-pressed="true"]{background:var(--tint);color:var(--vein)}
-.tool.needle{background:var(--needle);color:#fff}
-.tool.needle[aria-pressed="true"]{box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--needle)}
-.stage .hint{position:absolute;left:auto;right:16px;top:16px;max-width:220px;margin:0;text-align:right;font-size:.88rem;color:var(--muted);background:none;border:0;pointer-events:none}
-.sliprow{display:flex;gap:10px;align-items:stretch}
-.sliprow .fb{flex:1;margin:0;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-left:1px solid var(--line);border-radius:12px;padding:14px 18px;font-size:1rem}
-.sliprow .fb:empty{display:flex}
-.sliprow .fb:empty::after{content:"Choose the needle tool, then tap the arm where you would insert.";color:var(--muted)}
-.sliprow .fb::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--line);flex:none;align-self:center}
-.sliprow .fb.good,.sliprow .fb.warn,.sliprow .fb.bad{background:var(--panel)}
-.sliprow .fb.good::before{background:var(--good)}.sliprow .fb.warn::before{background:var(--warn)}.sliprow .fb.bad::before{background:var(--bad)}
-.sliprow .fb b{display:inline}
-.armside{display:flex;flex-direction:column;gap:14px}
-.armside h1{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15}
-.armside > p{margin:0}
-#d-desc{color:var(--muted)}
-.cover{display:flex;gap:6px;align-items:center}
-.cov{width:26px;height:48px;border-radius:12px;border:2px dashed var(--muted);box-sizing:border-box}
-.cov.photo{background:var(--vein);border:0}
-.cover p{margin:0 0 0 8px;font-size:.95rem;line-height:1.4}
-.muted{color:var(--muted)}
-.palp{font-size:.95rem;color:var(--warn)}.palp.ok{color:var(--good)}
-.armside dl{border-top:1px solid var(--line);padding-top:14px;font-size:.95rem}
-.side-h{font-size:1.05rem}
-.armside .sites{margin-top:0}
+/* arm page: option A (atlas plate) */
+.plate{display:grid;grid-template-columns:320px minmax(0,1fr);gap:48px;align-items:start}
+.platetext{display:flex;flex-direction:column;gap:14px;padding-top:8px}
+.platetext h1{font:600 clamp(1.8rem,3.4vw,2.6rem)/1.1 var(--serif)}
+#d-desc{margin:0;font:400 1.15rem/1.45 var(--serif);color:var(--muted)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.tools .btn{min-height:44px}
+.tools .btn[aria-pressed="true"]{border-color:var(--vein);color:var(--vein);background:var(--tint)}
+.btn.needle{background:var(--needle);border-color:var(--needle);color:#fff}
+.btn.needle[aria-pressed="true"]{color:#fff;background:var(--needle);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--needle)}
+.platetext .fb{margin:0;border-left-width:3px}
+.linkbtn{align-self:flex-start;border:0;background:none;padding:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;font-size:.9rem}
+.platetext dl{border-top:1px solid var(--line);padding-top:14px;font-size:.95rem}
 .armacts{border-top:1px solid var(--line);padding-top:14px}
 .armacts .btn.danger{margin-top:0}
-@media (max-width:860px){.armgrid{grid-template-columns:1fr}.stage model-viewer{height:60vh}}
+.platefig{margin:0;display:flex;flex-direction:column;gap:10px}
+.plateview{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:16px;align-items:center}
+.plateview model-viewer{width:100%;height:min(72vh,660px);background:transparent}
+.legend{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:18px}
+.legend li{border-left:2px solid var(--vein);padding-left:12px;font-size:.95rem;line-height:1.35}
+.legend li b{font:600 1.25rem var(--serif);color:var(--vein);margin-right:6px}
+.legend .v-good{color:var(--good)}.legend .v-ok{color:var(--warn)}.legend .v-avoid{color:var(--bad)}
+.legend li.missing{border-left-style:dashed;color:var(--muted)}
+.platefig figcaption{font:italic 400 1rem/1.5 var(--serif);color:var(--muted);text-align:center;max-width:62ch;margin:0 auto}
+.platefig .hint{position:static;margin:0;text-align:center;border:0;background:none;font-size:.85rem;color:var(--muted)}
+.hs i{background:var(--vein)}
+.hs span{font:600 .9rem var(--serif);color:var(--vein)}
+.hs.pin i{background:var(--needle)}
+@media (max-width:900px){.plate{grid-template-columns:1fr;gap:20px}.plateview{grid-template-columns:1fr}.plateview model-viewer{height:58vh}.legend{flex-direction:row;flex-wrap:wrap;gap:12px}}
 </style>
 </head>
 <body>
@@ -248,43 +241,39 @@ dialog.cam{max-width:720px}
 
 <section id="page-arm" class="hidden">
   <a class="back" href="#catalog">&larr; Back to catalog</a>
-  <div class="armgrid">
-    <div class="viewcol">
-      <section class="stage" aria-label="3D arm viewer">
-        <model-viewer id="mv" alt="3D arm model" camera-controls touch-action="pan-y" camera-orbit="0deg 80deg auto" shadow-intensity="0.6" exposure="1.05" interaction-prompt="none">
-          <button class="hs" slot="hotspot-A" data-position="0 0 0" data-normal="0 0 1" type="button"><i></i><span>A</span></button>
-          <button class="hs left" slot="hotspot-B" data-position="0 0 0" data-normal="0 0 1" type="button"><i></i><span>B</span></button>
-          <button class="hs" slot="hotspot-C" data-position="0 0 0" data-normal="0 0 1" type="button"><i></i><span>C</span></button>
-          <button class="hs" slot="hotspot-D" data-position="0 0 0" data-normal="0 0 1" type="button"><i></i><span>D</span></button>
-        </model-viewer>
-        <div class="tools" role="toolbar" aria-label="Viewer tools" aria-orientation="vertical">
-          <button class="tool" id="b-front" type="button" aria-label="Front view (scanned side)" title="Front view (scanned side)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16"/></svg></button>
-          <button class="tool" id="b-veins" type="button" aria-pressed="false" aria-label="Vein map" title="Show vein map"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg></button>
-          <button class="tool" id="b-sites" type="button" aria-pressed="false" aria-label="Sites A to D" title="Show sites A–D"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/></svg></button>
-          <button class="tool needle" id="b-pin" type="button" aria-pressed="false" aria-label="Place needle" title="Place needle"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 4L9 15M7 17l-3 3M9 15l2 2-4 1 1-4z"/></svg></button>
-        </div>
-        <p class="hint" id="hint">Drag to rotate. Pinch or scroll to zoom.</p>
-      </section>
-      <div class="sliprow">
-        <div class="fb" id="fb" aria-live="polite"></div>
-        <button class="btn" id="b-clear" type="button">Clear needle</button>
-      </div>
-    </div>
-    <aside class="armside">
+  <div class="plate">
+    <div class="platetext">
       <h1 id="d-title"></h1>
       <p id="d-desc"></p>
       <div class="pills" id="d-pills"></div>
-      <div class="cover"><span class="cov" id="cov-front"></span><span class="cov"></span><p id="cov-text"></p></div>
-      <p class="palp" id="s-palp"></p>
+      <div class="tools" role="toolbar" aria-label="Viewer tools">
+        <button class="btn primary needle" id="b-pin" type="button" aria-pressed="false">Place needle</button>
+        <button class="btn" id="b-veins" type="button" aria-pressed="false">Vein map</button>
+        <button class="btn" id="b-sites" type="button" aria-pressed="false">Sites A–D</button>
+        <button class="btn" id="b-front" type="button">Front view</button>
+      </div>
+      <div class="fb" id="fb" aria-live="polite"></div>
+      <button class="linkbtn" id="b-clear" type="button">Clear needle</button>
       <dl id="s-over"></dl>
       <form id="edit-form" class="hidden" novalidate><div id="edit-fields"></div>
         <label class="check"><input type="checkbox" id="e-palp"> <span>Checked by palpation</span></label>
         <div class="row" style="margin-top:10px"><button class="btn primary" type="submit">Save</button><button class="btn" type="button" id="edit-cancel">Cancel</button></div>
         <div class="err" id="edit-err"></div></form>
-      <h2 class="side-h">Practice sites</h2>
-      <div class="sites" id="s-sites"></div>
       <div class="row lect hidden armacts"><button class="btn" id="b-edit" type="button">Edit overview</button><button class="btn danger" id="b-del" type="button">Delete this arm</button></div>
-    </aside>
+    </div>
+    <figure class="platefig">
+      <div class="plateview">
+        <model-viewer id="mv" alt="3D arm model" camera-controls touch-action="pan-y" camera-orbit="0deg 80deg auto" shadow-intensity="0.5" exposure="1.05" interaction-prompt="none">
+          <button class="hs" slot="hotspot-A" data-position="0 0 0" data-normal="0 0 1" type="button"><i></i><span>A</span></button>
+          <button class="hs left" slot="hotspot-B" data-position="0 0 0" data-normal="0 0 1" type="button"><i></i><span>B</span></button>
+          <button class="hs" slot="hotspot-C" data-position="0 0 0" data-normal="0 0 1" type="button"><i></i><span>C</span></button>
+          <button class="hs" slot="hotspot-D" data-position="0 0 0" data-normal="0 0 1" type="button"><i></i><span>D</span></button>
+        </model-viewer>
+        <ol class="legend" id="s-sites" aria-label="Practice sites"></ol>
+      </div>
+      <figcaption id="s-caption"></figcaption>
+      <p class="hint" id="hint">Drag to rotate. Pinch or scroll to zoom.</p>
+    </figure>
   </div>
 </section>
 
