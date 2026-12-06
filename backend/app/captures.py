@@ -29,7 +29,7 @@ MAX_BYTES = 15 * 1024 * 1024
 MAX_PIXELS = 40_000_000
 WORK_LONG_SIDE = 2048  # cut-out output is 1024 px anyway; keeps a 12 MP photo fast
 CAPTURE_ID = re.compile(r'[0-9a-f]{32}')
-ARM_NOT_FOUND = 'Arm not found. Tap the inner elbow, then the fist, directly on the arm.'
+ARM_NOT_FOUND = 'Arm not found. Tap the skin of the inner elbow just below the tourniquet, then the fist.'
 PROVIDER = 'hi3d.ai (Math Magic, China)'
 
 
