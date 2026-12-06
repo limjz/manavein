@@ -237,9 +237,8 @@ export function initQuiz({ mv, el, api, show, clearArm, frontView }) {
     reset();
     show($('q-body'), false);
     show($('q-start'), true);
-    show($('q-intro'), true);
+    show($('q-intro'), false);
     $('q-step').textContent = '';
-    $('q-intro').textContent = 'Clinical cases. Answer correctly to see it highlighted on the arm.';
   }
 
   $('q-start').addEventListener('click', async () => {
@@ -248,6 +247,7 @@ export function initQuiz({ mv, el, api, show, clearArm, frontView }) {
       q.cases = q.cases || (await api('cases.json'));
     } catch (e) {
       $('q-intro').textContent = e.message;
+      show($('q-intro'), true);
       return;
     }
     q.i = 0;
@@ -267,6 +267,7 @@ export function initQuiz({ mv, el, api, show, clearArm, frontView }) {
     const score = `Finished: ${q.firstTry} of ${q.cases.length} right first time.`;
     close();
     $('q-intro').textContent = score;
+    show($('q-intro'), true);
   });
   $('q-end').addEventListener('click', close);
 
