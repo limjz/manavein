@@ -418,6 +418,7 @@ function resetCapture() {
   ['c-code', 'c-by', 'g-confirm'].forEach((id) => ($(id).value = ''));
   $('c-ok').checked = false;
   document.querySelectorAll('#guide input').forEach((c) => (c.checked = false));
+  updateExample();
   $('g-prog').textContent = '';
   $('g-err').textContent = '';
   step(1);
@@ -432,6 +433,36 @@ $('cap-1').addEventListener('submit', (e) => {
   $('c-ok-err').textContent = $('c-ok').checked ? '' : 'Consent is required before taking a photo.';
   if (/^V-\d{3,}$/.test(code) && by && $('c-ok').checked) step(2);
 });
+// Step 2 example picture: built from layers so every tick combination has a matching photo.
+const EX_FIX = {
+  tq: 'tourniquet on, fist made',
+  cloth: 'plain dark cloth',
+  light: 'light from above',
+  straight: 'phone straight above',
+  frame: 'whole forearm in frame',
+  jewel: 'watch removed',
+};
+function updateExample() {
+  const ok = {};
+  document.querySelectorAll('#guide input').forEach((c) => (ok[c.dataset.ex] = c.checked));
+  const arm = (ok.tq ? 'tq' : 'open') + (ok.jewel ? '' : '-watch');
+  document.querySelectorAll('.ex-arm').forEach((i) => i.classList.toggle('on', i.dataset.arm === arm));
+  $('ex').classList.toggle('ok-cloth', ok.cloth);
+  const tf = [];
+  if (!ok.straight) tf.push('perspective(900px) rotateX(24deg) rotateZ(-7deg) scale(1.2)');
+  if (!ok.frame) tf.push('scale(1.75)');
+  const scene = $('ex-scene');
+  scene.style.transformOrigin = ok.frame ? '50% 50%' : '82% 28%';
+  scene.style.transform = tf.join(' ') || 'none';
+  scene.style.filter = ok.light ? 'none' : 'brightness(.55) saturate(.75) sepia(.25)';
+  const todo = Object.keys(EX_FIX).filter((k) => !ok[k]).map((k) => EX_FIX[k]);
+  $('ex-cap').textContent = todo.length
+    ? `Example (AI-generated): still to fix: ${todo.join(', ')}.`
+    : 'Example (AI-generated): this is what a good photo looks like.';
+}
+document.querySelectorAll('#guide input').forEach((c) => c.addEventListener('change', updateExample));
+updateExample();
+
 $('cap-2').addEventListener('submit', (e) => {
   e.preventDefault();
   const all = [...document.querySelectorAll('#guide input')].every((c) => c.checked);

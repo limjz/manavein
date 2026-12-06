@@ -143,7 +143,12 @@ dialog h2{font-size:1.1rem;margin-bottom:8px}
 .choice input{margin-top:4px}
 .req{color:var(--bad);font-weight:600}
 .req-note{margin:0;font-size:.82rem;color:var(--muted)}
-.example{margin:0}.example img{width:100%;max-width:420px;height:auto;display:block;border-radius:10px}
+.example{margin:0;max-width:460px}
+.ex-stage{position:relative;aspect-ratio:1200/904;overflow:hidden;border-radius:10px;background:#1b1b1b}
+.ex-scene{position:absolute;inset:0;transition:transform .45s ease,filter .45s ease}
+.ex-scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .35s ease}
+.ex-arm{opacity:0}.ex-arm.on{opacity:1}
+#ex-cloth{opacity:0}.ok-cloth #ex-cloth{opacity:1}
 .example figcaption{font-size:.85rem;color:var(--muted);margin-top:6px}
 dialog.cam{max-width:720px}
 .cam video{width:100%;border-radius:8px;background:#000;display:block;margin:8px 0}
@@ -300,16 +305,25 @@ dialog.cam{max-width:720px}
     <div class="step-head">Step 2 of 6 · Set up the photo</div>
     <p class="req-note"><span class="req">*</span> Tick every item</p>
     <ul class="checklist" id="guide">
-      <li><label><input type="checkbox"> <span>Tourniquet on, about 7.5–10 cm above the elbow; fist made; arm resting 30–60 s.</span></label></li>
-      <li><label><input type="checkbox"> <span>Arm on a plain, dark, matte cloth (no wood, no patterns).</span></label></li>
-      <li><label><input type="checkbox"> <span>Light from above (ceiling light or lamp over the arm). No flash.</span></label></li>
-      <li><label><input type="checkbox"> <span>Phone held straight above the inner arm.</span></label></li>
-      <li><label><input type="checkbox"> <span>Whole forearm, inner elbow and fist in the frame.</span></label></li>
-      <li><label><input type="checkbox"> <span>Watches and jewellery removed.</span></label></li>
+      <li><label><input type="checkbox" data-ex="tq"> <span>Tourniquet on, about 7.5–10 cm above the elbow; fist made; arm resting 30–60 s.</span></label></li>
+      <li><label><input type="checkbox" data-ex="cloth"> <span>Arm on a plain, dark, matte cloth (no wood, no patterns).</span></label></li>
+      <li><label><input type="checkbox" data-ex="light"> <span>Light from above (ceiling light or lamp over the arm). No flash.</span></label></li>
+      <li><label><input type="checkbox" data-ex="straight"> <span>Phone held straight above the inner arm.</span></label></li>
+      <li><label><input type="checkbox" data-ex="frame"> <span>Whole forearm, inner elbow and fist in the frame.</span></label></li>
+      <li><label><input type="checkbox" data-ex="jewel"> <span>Watches and jewellery removed.</span></label></li>
     </ul>
     <figure class="example">
-      <img src="example-setup.jpg" width="1200" height="904" loading="lazy" alt="Inner forearm on a dark cloth, blue tourniquet above the elbow, fist made, raised veins visible">
-      <figcaption>Example (AI-generated image): tourniquet above the elbow, fist made, plain dark cloth, whole forearm in frame. Take yours with the phone held straight above the arm.</figcaption>
+      <div class="ex-stage" id="ex" role="img" aria-label="Example photo that updates as you tick the checklist">
+        <div class="ex-scene" id="ex-scene">
+          <img class="ex-bg" id="ex-wood" src="ex/bg-wood.webp" alt="">
+          <img class="ex-bg" id="ex-cloth" src="ex/bg-cloth.webp" alt="">
+          <img class="ex-arm" data-arm="open-watch" src="ex/arm-open-watch.webp" alt="">
+          <img class="ex-arm" data-arm="open" src="ex/arm-open.webp" alt="">
+          <img class="ex-arm" data-arm="tq-watch" src="ex/arm-tq-watch.webp" alt="">
+          <img class="ex-arm" data-arm="tq" src="ex/arm-tq.webp" alt="">
+        </div>
+      </div>
+      <figcaption id="ex-cap"></figcaption>
     </figure>
     <div class="err" id="guide-err"></div>
     <div class="row"><button class="btn" type="button" data-back="1">Back</button><button class="btn primary" type="submit">Next</button></div>
