@@ -47,6 +47,8 @@ function setRole(r) {
   $('r-stu').setAttribute('aria-pressed', String(r === 'student'));
   $('r-lec').setAttribute('aria-pressed', String(r === 'lecturer'));
   document.querySelectorAll('.lect').forEach((x) => show(x, r === 'lecturer'));
+  document.querySelectorAll('.stu').forEach((x) => show(x, r === 'student')); // lecturers edit cases below instead
+  if (r === 'lecturer') quiz.close();
   const h = location.hash;
   if (r === 'student' && (h === '#capture' || h === '#upload')) location.hash = '#catalog';
   else if (app.arm) renderArm(app.arm);
