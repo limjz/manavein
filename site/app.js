@@ -226,6 +226,9 @@ function renderMarks(m) {
     const out = (edge) => (edge === 'view_right' ? 'to-right' : 'to-left');
     addMark('side ' + out(thumb), 'Thumb side', m.edges[thumb]);
     addMark('side ' + out(little), 'Little-finger side', m.edges[little]);
+    // orientation hint only: fade out so it doesn't sit on the arm
+    clearTimeout(app.sideTimer);
+    app.sideTimer = setTimeout(() => mv.querySelectorAll('.mark.side').forEach((x) => x.classList.add('gone')), 10000);
   }
   $('s-side').textContent = known
     ? `Thumb side ↔ little-finger side: the thumb side is on the ${m.arm_side === 'left' ? 'right' : 'left'} in the front view.`

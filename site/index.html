@@ -169,7 +169,7 @@ dialog.cam{max-width:720px}
 .icon-btn{display:inline-flex;align-items:center;gap:6px}
 .btn.danger{color:var(--bad);border-color:var(--bad);margin-top:12px}
 /* arm page: option A (atlas plate) */
-.plate{display:grid;grid-template-columns:320px minmax(0,1fr);gap:48px;align-items:start}
+.plate{display:grid;grid-template-columns:minmax(360px,440px) minmax(0,1fr);gap:48px;align-items:start}
 .platetext{display:flex;flex-direction:column;gap:14px;padding-top:8px}
 .platetext h1{font:600 clamp(1.8rem,3.4vw,2.6rem)/1.1 var(--serif)}
 #d-desc{margin:0;font:400 1.15rem/1.45 var(--serif);color:var(--muted)}
@@ -230,6 +230,7 @@ dialog.cam{max-width:720px}
 .mark.vein{border-color:var(--vein);color:var(--vein)}
 .mark.to-left{translate:-52% 0}.mark.to-right{translate:60% 0}.mark.to-up{translate:0 -130%}.mark.to-down{translate:45% 130%}
 .mark:not([data-visible]){opacity:.25}
+.mark.side{transition:opacity .6s}.mark.side.gone{opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
 .tq{position:sticky;top:0;z-index:5;max-width:760px;margin-bottom:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--warn-bg);border:1px solid var(--warn);border-radius:10px;padding:10px 14px}
 .tq p{margin:0;flex:1;font-weight:700}
 .tq b{font:700 1.4rem var(--body);font-variant-numeric:tabular-nums}
