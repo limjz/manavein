@@ -2,12 +2,13 @@
 Run: pipeline/.venv/Scripts/python pipeline/tests/test_import.py   (~1 min)"""
 
 import json
+import shutil
 import sys
 import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from manavein.importer import ROOT, import_glb
+from manavein.importer import ROOT, import_glb, next_id
 
 
 def test_demo_arm():
@@ -61,3 +62,14 @@ def test_review_rule(monkeypatch):
 if __name__ == '__main__':
     test_demo_arm()
     print('ok')
+
+
+def test_deleted_arm_id_is_never_reused(tmp_path):
+    # a reused id serves a new model at an old URL; browsers and model-viewer then show the deleted arm
+    models = tmp_path / 'models'
+    (models / 'arm-01').mkdir(parents=True)
+    newest = next_id(models)
+    assert newest == 'arm-02'
+    (models / newest).mkdir()
+    shutil.rmtree(models / newest)  # lecturer deletes the newest arm
+    assert next_id(models) == 'arm-03'
