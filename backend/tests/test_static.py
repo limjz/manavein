@@ -32,10 +32,9 @@ def test_pages_revalidate(client):
     assert client.get('/app.js').headers['cache-control'] == 'no-cache'
 
 
-def test_review_arms_listed_for_lecturers_only(client):
+def test_review_arms_listed_for_everyone(client):
+    # owner decision 2026-12-06: arms needing review are shown to students too, with the 'Needs review' pill
     import json
-
-    from conftest import PASS
 
     from backend.app import storage
 
@@ -43,7 +42,5 @@ def test_review_arms_listed_for_lecturers_only(client):
     meta = json.loads(path.read_text(encoding='utf-8'))
     path.write_text(json.dumps({**meta, 'status': 'review'}), encoding='utf-8')
     ids = lambda r: [a['id'] for a in r.json()['arms']]  # noqa: E731
-    assert 'arm-01' not in ids(client.get('/catalog.json'))
-    assert 'arm-01' not in ids(client.get('/catalog.json', headers={'X-Team-Passcode': 'wrong'}))
-    lect = client.get('/catalog.json', headers=PASS)
-    assert 'arm-01' in ids(lect) and next(a for a in lect.json()['arms'] if a['id'] == 'arm-01')['status'] == 'review'
+    student = client.get('/catalog.json')
+    assert 'arm-01' in ids(student) and next(a for a in student.json()['arms'] if a['id'] == 'arm-01')['status'] == 'review'

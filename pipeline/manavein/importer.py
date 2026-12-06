@@ -112,7 +112,7 @@ def import_glb(
     consent_record=None,
 ):
     """New arms start with a blank overview (title/desc/notes '') for the lecturer to fill in.
-    status: 'ready', 'none' (no veins) or 'review' (< 5 segments: model may be rotated, hidden from the catalog)."""
+    status: 'ready', 'none' (no veins) or 'review' (< 5 segments: model may be rotated, labelled in the catalog)."""
     glb = Path(glb)
     site = Path(site)
     arm_id = arm_id or next_id(site / 'models')

@@ -42,7 +42,6 @@ const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
 
 // ---------- role / passcode ----------
 function setRole(r) {
-  const changed = app.role !== r;
   app.role = r;
   if (r === 'student') sessionStorage.removeItem(PASS_KEY);
   $('r-stu').setAttribute('aria-pressed', String(r === 'student'));
@@ -53,7 +52,6 @@ function setRole(r) {
   const h = location.hash;
   if (r === 'student' && (h === '#capture' || h === '#upload')) location.hash = '#catalog';
   else if (app.arm) renderArm(app.arm);
-  if (changed && (h === '' || h === '#catalog')) renderGrid(); // lecturers also see arms needing review
   caseBank.render();
 }
 $('r-stu').addEventListener('click', () => setRole('student'));
