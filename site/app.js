@@ -445,10 +445,10 @@ function clearPin() {
 }
 $('b-clear').addEventListener('click', clearPin);
 const VEIN_NOTE = {
-  median_cubital: 'Median cubital: crosses the elbow, joins cephalic and basilic. First choice.',
-  cephalic: 'Cephalic: thumb side. Second choice.',
-  basilic: 'Basilic: little-finger side. Last resort.',
-  median_antebrachial: 'Median antebrachial: mid-forearm.',
+  median_cubital: 'Median cubital vein: crosses the roof of the cubital fossa, joining the cephalic and basilic veins. First choice.',
+  cephalic: 'Cephalic vein: lateral (thumb) side. Second choice.',
+  basilic: 'Basilic vein: medial (little-finger) side. Last choice.',
+  median_antebrachial: 'Median antebrachial vein: runs down the middle of the forearm (present in some people).',
 };
 const FOREARM_TEXT =
   "Forearm veins are an acceptable alternative when antecubital veins aren't suitable. Usually smaller: anchor firmly, expect more discomfort.";
