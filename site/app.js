@@ -683,6 +683,8 @@ function onPhoto(f) {
     $('ph-err').textContent = 'This browser cannot show the photo. Take it again as JPEG (camera setting "Most compatible").';
     step(3);
   };
+  // The wrapper must be exactly the photo's size, or the % positioned tap dots drift off the photo.
+  img.onload = () => $('tapwrap').style.setProperty('--ar', img.naturalWidth / img.naturalHeight);
   img.src = URL.createObjectURL(f);
   $('check-fb').className = 'fb';
   $('check-fb').replaceChildren();
@@ -759,7 +761,7 @@ function drawTaps() {
   });
   $('tap-help').replaceChildren(
     ...(cap.taps.length === 0
-      ? [document.createTextNode('Tap the '), el('b', null, 'inner elbow'), document.createTextNode('.')]
+      ? [document.createTextNode('Tap the '), el('b', null, 'inner elbow'), document.createTextNode(', just below the tourniquet.')]
       : cap.taps.length === 1
         ? [document.createTextNode('Now tap the '), el('b', null, 'fist'), document.createTextNode('.')]
         : [document.createTextNode('Both marked. Check the photo, or reset the taps.')]),

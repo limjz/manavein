@@ -4,7 +4,7 @@ import cv2
 import numpy as np
 from skimage.filters import frangi
 
-MIN_ARM_FRACTION = 0.20
+MIN_ARM_FRACTION = 0.08  # a whole forearm (elbow to fist) covers ~10-20% of a 4:3 photo; 0.20 rejected good shots
 MIN_SHARPNESS = 15.0  # Laplacian variance inside the arm at 900 px; calibrate on real photos
 MAX_CLIPPED = 0.08
 MIN_VEIN_SIGNAL = 25.0  # PLAN Q4
