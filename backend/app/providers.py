@@ -15,6 +15,7 @@ from .settings import Settings
 log = logging.getLogger(__name__)
 BASE = 'https://api.hitem3d.ai'
 ERRORS = {
+    40010000: 'The hi3d.ai keys were refused. Check HI3D_ACCESS_KEY and HI3D_SECRET_KEY on the server.',
     30010000: 'Not enough hi3d.ai credits on the account.',
     5001001: 'hi3d.ai could not generate this model (hi3d refunds the credits).',
     10031001: 'The cut-out is larger than hi3d.ai accepts (20 MB).',
@@ -55,12 +56,18 @@ class Hi3dProvider:
                 break
             if attempt < 3:
                 time.sleep(min(2**attempt, 8) * (self.poll_s > 0))  # tests pass poll_s=0: no waiting
-        if r is None or r.status_code >= 400:
-            raise ProviderError(f'hi3d.ai is not responding (HTTP {getattr(r, "status_code", "error")}). Try again later.')
-        j = r.json()
-        if j.get('code') != 200:
-            log.warning('hi3d business error %s: %s', j.get('code'), j.get('msg') or j.get('message'))
-            raise ProviderError(ERRORS.get(j.get('code'), f'hi3d.ai refused the request (code {j.get("code")}).'))
+        if r is None:
+            raise ProviderError('hi3d.ai could not be reached. Try again later.')
+        try:
+            j = r.json()
+        except ValueError:
+            j = {}
+        code = str(j.get('code'))  # docs compare as a string: hi3d may send 200 or "200"
+        if r.status_code >= 400 or code != '200':
+            # hi3d's own code and message only: never headers or the request body
+            log.warning('hi3d %s: HTTP %s, code %s: %s', url.split('?')[0], r.status_code, code, j.get('msg') or j.get('message'))
+            known = ERRORS.get(int(code)) if code.isdigit() else None
+            raise ProviderError(known or f'hi3d.ai refused the request (HTTP {r.status_code}, code {code}).')
         return j.get('data') or {}
 
     def generate(self, image: Path, dest: Path, on_status: Callable[[str], None]) -> Path:

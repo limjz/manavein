@@ -84,6 +84,29 @@ def test_hi3d_business_error(monkeypatch, tmp_path):
         run(cfg(monkeypatch), client, tmp_path)
 
 
+def test_hi3d_code_as_string(monkeypatch, tmp_path):
+    def handler(req: httpx.Request):
+        data = {'accessToken': 'T', 'task_id': 'T1', 'state': 'success', 'url': 'https://files.example/m.glb'}
+        if req.url.host == 'files.example':
+            return httpx.Response(200, content=GLB)
+        return httpx.Response(200, json={'code': '200', 'data': data})
+
+    out = run(cfg(monkeypatch), httpx.Client(transport=httpx.MockTransport(handler)), tmp_path)
+    assert out.read_bytes() == GLB
+
+
+def test_hi3d_bad_keys(monkeypatch, tmp_path):
+    client = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, json={'code': 40010000, 'msg': 'x'})))
+    with pytest.raises(providers.ProviderError, match='keys were refused'):
+        run(cfg(monkeypatch), client, tmp_path)
+
+
+def test_hi3d_http_401(monkeypatch, tmp_path):
+    client = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(401, json={'code': 401, 'msg': 'x'})))
+    with pytest.raises(providers.ProviderError, match='HTTP 401'):
+        run(cfg(monkeypatch), client, tmp_path)
+
+
 def test_hi3d_timeout(monkeypatch, tmp_path):
     client, _ = fake_api(states=('processing',))
     with pytest.raises(providers.ProviderError, match='did not finish'):
