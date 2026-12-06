@@ -30,3 +30,5 @@ One line per decision not settled by PLAN.md.
 - 2026-12-06: Left/Right is required on Capture and Upload GLB (server side too). Live volume arms are not migrated: only new imports get vein names.
 - 2026-12-06: Pin feedback no longer shows millimetres (model scale is not calibrated), only On the vein / Close / Missed. Replaces the CLAUDE.md "label the distance as an estimate" rule.
 - 2026-12-06: Capture has a 60 s tourniquet countdown, then a 2 min wait before it can restart.
+- 2026-12-06: Case quiz: cases are data in `site/cases.json` (owner's answers; wrong options written by Claude, awaiting medical review). Highlights are SVG over model-viewer following per-segment 3D paths, because the arm is one textured mesh. Nerve, brachial artery, missing median cubital, IV site, swelling and affected skin are drawn as captioned illustrations, not scan results; elbow illustrations are anchored on site A.
+- 2026-12-06: At startup, repo arms already on the volume get the new vein data if their model.glb is byte-identical (owner approved; replaces "live arms are not migrated"). Lecturer edits are kept.

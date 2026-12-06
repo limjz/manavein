@@ -171,6 +171,7 @@ def import_glb(
         'vein_points': S['veins'],
         'vein_segments': S['segments'],
         'edges': S['edges'],
+        'guides': S['guides'],
         'model': 'model.glb',
         'veinmap': 'veinmap.jpg',
         'thumb': 'thumb.jpg',

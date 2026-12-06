@@ -1,5 +1,7 @@
 // ManaVein page logic. Routes: #catalog, #<arm-id>, #capture, #upload (last two: Lecturer mode).
 // User text always goes in with textContent. Every fetch goes through api(), which turns failures into messages.
+import { initQuiz } from './quiz.js';
+
 const app = { role: 'student', arm: null, pin: null, placing: false, veinOn: false, origTex: null, veinTex: null };
 const $ = (id) => document.getElementById(id);
 const PASS_KEY = 'manavein-pass';
@@ -371,6 +373,7 @@ async function openArm(id) {
   const src = `models/${id}/${m.model}`;
   if (mv.getAttribute('src') !== src) mv.setAttribute('src', src);
   renderArm(m);
+  quiz.load(m);
 }
 
 mv.addEventListener('load', () => {
@@ -472,6 +475,23 @@ mv.addEventListener('click', (e) => {
   const rank = ['good', 'warn', 'bad'];
   const cls = rank[Math.max(rank.indexOf(hitVein[0]), rank.indexOf(zone[0]))];
   setFb(cls, hitVein[1] + ' ', zone[1]);
+});
+
+// ---------- case quiz ----------
+const quiz = initQuiz({
+  mv,
+  el,
+  api,
+  show,
+  // before every case: nothing on the arm may give the answer away
+  clearArm() {
+    if (app.veinOn) setVeins(false);
+    showSites(false);
+    clearPin();
+    app.placing = false;
+    $('b-pin').setAttribute('aria-pressed', 'false');
+  },
+  frontView: () => $('b-front').click(),
 });
 
 // ---------- jobs ----------
@@ -785,6 +805,7 @@ function route() {
   app.placing = false;
   showSites(false);
   closeEdit();
+  quiz.close();
   if ((h === 'capture' || h === 'upload') && app.role !== 'lecturer') {
     location.hash = '#catalog';
     return;
