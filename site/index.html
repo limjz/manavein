@@ -197,6 +197,47 @@ dialog.cam{max-width:720px}
 .hs span{font:600 .9rem var(--serif);color:var(--vein)}
 .hs.pin i{background:var(--needle)}
 @media (max-width:900px){.plate{grid-template-columns:1fr;gap:20px}.plateview{grid-template-columns:1fr}.plateview model-viewer{height:58vh}.legend{flex-direction:row;flex-wrap:wrap;gap:12px}}
+.quiz{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.quiz p{margin:0}.quiz h2{font-size:1.1rem}
+.qhead{display:flex;justify-content:space-between;gap:12px;align-items:baseline;align-self:stretch}
+#q-body{display:flex;flex-direction:column;gap:10px;align-self:stretch}
+.qq{font-weight:700}
+.qopts{display:grid;gap:8px}
+.qopts .btn{text-align:left;white-space:normal}
+.qopts .btn.right{border-color:var(--good);background:var(--good-bg)}
+.qopts .btn.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.qopts .btn:disabled{cursor:default}
+.quiz .fb{margin:0}
+.qlegend{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:.88rem}
+.qlegend i{display:inline-block;width:18px;height:0;border-top:4px solid;vertical-align:middle;margin-right:8px}
+.qlegend i.dashed{border-top-style:dashed}
+.qsvg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+.qsvg polyline{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.qsvg .dashed{stroke-dasharray:7 7}
+.qsvg circle{stroke-width:3;fill-opacity:.25}
+.qsvg text{font:700 22px var(--body);text-anchor:middle;dominant-baseline:central}
+.qsvg .pulse{animation:qpulse 1s ease-in-out infinite}
+@keyframes qpulse{50%{opacity:.25}}
+.qp{display:block;width:1px;height:1px;pointer-events:none}
+.qdim{position:absolute;inset:0;background:rgba(0,0,0,.55);pointer-events:none}
+.qcross{position:absolute;inset:0;display:grid;place-items:center;font-size:min(40vw,300px);color:var(--bad);opacity:.7;pointer-events:none}
+.qbanner{position:absolute;left:12px;right:12px;bottom:48px;background:var(--bad);color:#fff;border-radius:10px;padding:12px 16px;font-weight:700;text-align:center}
+.qdiagram{position:absolute;right:10px;bottom:10px;width:min(78%,340px);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px}
+.qdiagram svg{display:block;width:100%;height:auto;color:var(--ink)}
+.qdiagram text{font:700 11px var(--body);fill:currentColor}
+.disclaimer{margin-top:28px;border-top:1px solid var(--line);padding-top:14px;text-align:center;font-weight:700}
+.mark{font:700 .74rem var(--body);background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:2px 7px;border-radius:6px;white-space:nowrap;pointer-events:none}
+.mark.vein{border-color:var(--vein);color:var(--vein)}
+.mark.to-left{translate:-52% 0}.mark.to-right{translate:60% 0}.mark.to-up{translate:0 -130%}.mark.to-down{translate:45% 130%}
+.mark:not([data-visible]){opacity:.25}
+.tq{position:sticky;top:0;z-index:5;max-width:760px;margin-bottom:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--warn-bg);border:1px solid var(--warn);border-radius:10px;padding:10px 14px}
+.tq p{margin:0;flex:1;font-weight:700}
+.tq b{font:700 1.4rem var(--mono);font-variant-numeric:tabular-nums}
+.tq.release{background:var(--bad-bg);border-color:var(--bad)}
+@media (max-width:560px){.mark{font-size:.66rem;padding:1px 4px}}
+.mvwrap{position:relative;min-width:0}
+.platetext .quiz{margin-top:4px}
+.veins-h{font:600 1.1rem var(--serif);margin:6px 0 0}
 </style>
 </head>
 <body>
@@ -264,27 +305,52 @@ dialog.cam{max-width:720px}
         <label class="check"><input type="checkbox" id="e-palp"> <span>Checked by palpation</span></label>
         <div class="row" style="margin-top:10px"><button class="btn primary" type="submit">Save</button><button class="btn" type="button" id="edit-cancel">Cancel</button></div>
         <div class="err" id="edit-err"></div></form>
+      <h2 class="veins-h">Named veins</h2>
+      <div class="sites" id="s-veins"></div>
+      <p class="honesty" id="s-side"></p>
+      <section class="quiz" aria-labelledby="q-title">
+        <div class="qhead"><h2 id="q-title">Case quiz</h2><span class="step-head" id="q-step"></span></div>
+        <p class="muted" id="q-intro">Clinical cases. Answer correctly to see it highlighted on the arm.</p>
+        <button class="btn primary" type="button" id="q-start">Start cases</button>
+        <div class="hidden" id="q-body">
+          <p class="qq" id="q-question"></p>
+          <div class="qopts" id="q-options" role="group" aria-labelledby="q-question"></div>
+          <div class="fb" id="q-fb" aria-live="polite"></div>
+          <ul class="qlegend" id="q-legend"></ul>
+          <div class="row"><button class="btn primary hidden" type="button" id="q-next">Next case</button><button class="btn" type="button" id="q-end">Close quiz</button></div>
+        </div>
+        <p class="honesty">Case wording not yet reviewed by a clinician.</p>
+      </section>
       <div class="row lect hidden armacts"><button class="btn" id="b-edit" type="button">Edit overview</button><button class="btn danger" id="b-del" type="button">Delete this arm</button></div>
     </div>
     <figure class="platefig">
       <div class="plateview">
+        <div class="mvwrap">
         <model-viewer id="mv" alt="3D arm model" camera-controls touch-action="pan-y" camera-orbit="0deg 80deg auto" shadow-intensity="0.5" exposure="1.05" interaction-prompt="none">
           <button class="hs" slot="hotspot-A" data-position="0 0 0" data-normal="0 0 1" type="button"><i></i><span>A</span></button>
           <button class="hs left" slot="hotspot-B" data-position="0 0 0" data-normal="0 0 1" type="button"><i></i><span>B</span></button>
           <button class="hs" slot="hotspot-C" data-position="0 0 0" data-normal="0 0 1" type="button"><i></i><span>C</span></button>
           <button class="hs" slot="hotspot-D" data-position="0 0 0" data-normal="0 0 1" type="button"><i></i><span>D</span></button>
         </model-viewer>
+        <svg class="qsvg" id="q-svg" aria-hidden="true"></svg>
+        <div class="qdim hidden" id="q-dim"></div>
+        <div class="qcross hidden" id="q-cross" aria-hidden="true">✗</div>
+        <div class="qbanner hidden" id="q-banner" role="alert"></div>
+        <div class="qdiagram hidden" id="q-diagram"></div>
+        </div>
         <ol class="legend" id="s-sites" aria-label="Practice sites"></ol>
       </div>
       <figcaption id="s-caption"></figcaption>
       <p class="hint" id="hint">Drag to rotate. Pinch or scroll to zoom.</p>
     </figure>
   </div>
+  <footer class="disclaimer">For training only. Not for guiding needles on patients.</footer>
 </section>
 
 <section id="page-capture" class="hidden wiz">
   <a class="back" href="#catalog">&larr; Back to catalog</a>
   <div class="head"><div><h1>Capture</h1><p>One front photo becomes a 3D model with a vein map.</p></div></div>
+  <div class="tq hidden" id="tq"><p id="tq-msg" role="status"></p><b id="tq-time" aria-hidden="true"></b><button class="btn hidden" type="button" id="tq-again">Tourniquet on again: start 60 s</button></div>
   <form class="form" id="cap-1" novalidate>
     <div class="step-head">Step 1 of 6 · Consent</div>
     <p class="req-note"><span class="req">*</span> Required</p>
@@ -305,7 +371,7 @@ dialog.cam{max-width:720px}
     <div class="step-head">Step 2 of 6 · Set up the photo</div>
     <p class="req-note"><span class="req">*</span> Tick every item</p>
     <ul class="checklist" id="guide">
-      <li><label><input type="checkbox" data-ex="tq"> <span>Tourniquet on, about 7.5–10 cm above the elbow; fist made; arm resting 30–60 s.</span></label></li>
+      <li><label><input type="checkbox" data-ex="tq"> <span>Ready to put the tourniquet on about 7.5–10 cm above the elbow and make a fist. Photo within 60 s.</span></label></li>
       <li><label><input type="checkbox" data-ex="cloth"> <span>Arm on a plain, dark, matte cloth (no wood, no patterns).</span></label></li>
       <li><label><input type="checkbox" data-ex="light"> <span>Light from above (ceiling light or lamp over the arm). No flash.</span></label></li>
       <li><label><input type="checkbox" data-ex="straight"> <span>Phone held straight above the inner arm.</span></label></li>
@@ -326,7 +392,7 @@ dialog.cam{max-width:720px}
       <figcaption id="ex-cap"></figcaption>
     </figure>
     <div class="err" id="guide-err"></div>
-    <div class="row"><button class="btn" type="button" data-back="1">Back</button><button class="btn primary" type="submit">Next</button></div>
+    <div class="row"><button class="btn" type="button" data-back="1">Back</button><button class="btn primary" type="submit">Tourniquet on: start 60 s</button></div>
   </form>
 
   <form class="form hidden" id="cap-3" novalidate>

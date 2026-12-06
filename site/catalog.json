@@ -6,7 +6,7 @@
    "desc": "Good beginner arm. A long vein runs from the inner elbow down the forearm, with branches near the elbow.",
    "difficulty": "easy",
    "status": "ready",
-   "arm_side": "unknown",
+   "arm_side": "left",
    "created": "2026-12-05",
    "segments": 11,
    "thumb": "models/arm-01/thumb.jpg"
@@ -17,7 +17,7 @@
    "desc": "Clearest scan so far. Several raised veins run from the inner elbow down the forearm and split in the middle. Good for comparing veins side by side.",
    "difficulty": "easy",
    "status": "ready",
-   "arm_side": "unknown",
+   "arm_side": "left",
    "created": "2026-12-05",
    "segments": 15,
    "thumb": "models/arm-04/thumb.jpg"

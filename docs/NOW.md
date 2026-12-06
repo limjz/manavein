@@ -18,12 +18,14 @@ Max 40 lines. Current state only. Printed into Claude's context at session start
 
 ## Doing
 
-- Nothing in progress.
+- `feature/vein-names` (not yet committed): named veins, required arm side + thumb marker, new site texts,
+  pin feedback without mm, 60 s tourniquet timer, training disclaimer on the arm page.
+- Same branch: case quiz (10 cases in `site/cases.json`) with 3D highlights; live Arm 01/04 backfilled at start.
 
 ## Next
 
 - Real hi3d run: set HI3D_* in Railway, then typed approval in chat (200 credits, 1 run reserve).
-- Quiz/flashcards (discuss first). Student page polish if time.
+- Student page polish if time.
 
 ## Rules to remember
 
@@ -32,4 +34,6 @@ Max 40 lines. Current state only. Printed into Claude's context at session start
 
 ## Known gaps
 
+- Case wording and wrong answers need a medical teammate's review.
+- Vein names are position estimates; not checked by palpation.
 - 30-day original-photo deletion job not built. Jobs are in memory (restart loses a running job).

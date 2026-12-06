@@ -19,7 +19,7 @@ TEXTURED = {'asset': {'version': '2.0'}, 'materials': [{'pbrMetallicRoughness': 
 
 def upload(client, glb: bytes, headers=PASS, **over):
     data = {
-        'overview': json.dumps({'title': 'Arm 06: uploaded', 'notes': 'Look at the split.'}),
+        'overview': json.dumps({'title': 'Arm 06: uploaded', 'notes': 'Look at the split.', 'arm_side': 'left'}),
         'volunteer_code': 'V-006',
         'captured_by': 'JZ',
         'public_ok': 'true',
@@ -80,6 +80,21 @@ def test_upload_no_texture(client):
 
 def test_upload_bad_overview(client):
     assert upload(client, make_glb(TEXTURED), overview='{"difficulty": "super"}').status_code == 422
+
+
+def test_upload_requires_arm_side(client):
+    r = upload(client, make_glb(TEXTURED), overview='{"title": "x"}')
+    assert r.status_code == 422 and 'left or right' in r.json()['error']
+
+
+def test_edit_side_renames_veins(client):
+    j = wait(client, upload(client, (REPO / 'samples' / 'demo_arm.glb').read_bytes()).json()['job_id'])
+    url = f'/api/arms/{j["arm_id"]}'
+
+    def site_a(side):
+        return client.patch(url, json={'arm_side': side}, headers=PASS).json()['sites'][0]['vessel']
+
+    assert (site_a('left'), site_a('right'), site_a('unknown')) == ('basilic', 'cephalic', None)
 
 
 def test_upload_demo_glb(client):

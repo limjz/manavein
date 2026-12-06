@@ -28,6 +28,17 @@ def test_demo_arm():
             assert (Path(tmp) / 'site/models/arm-04' / f).stat().st_size > 0
 
 
+def test_demo_arm_veins_are_named():
+    with tempfile.TemporaryDirectory() as tmp:
+        m = import_glb(ROOT / 'samples/demo_arm.glb', 'arm-04', side='left', site=Path(tmp) / 'site', private=Path(tmp) / 'p')
+        assert len(m['vein_segments']) == 15
+        names = [v['name'] for v in m['vessels']]
+        # strict position rules: no trace on this arm crosses the elbow with a median cubital's slant
+        assert names == ['cephalic', 'basilic', 'median_antebrachial'], names
+        assert {s['key']: s['vessel'] for s in m['sites']}['B'] == 'basilic'
+        assert set(m['edges']) == {'view_left', 'view_right'}
+
+
 def test_review_rule(monkeypatch):
     from manavein import trace
 

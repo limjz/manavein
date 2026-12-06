@@ -8,12 +8,12 @@ import shutil
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Form, HTTPException, UploadFile
-from manavein.importer import dump_meta, rebuild_catalog
+from manavein.importer import apply_names, dump_meta, rebuild_catalog
 from pydantic import ValidationError
 
 from . import auth, glbcheck, jobs, storage
 from .captures import PROVIDER
-from .schemas import Overview
+from .schemas import Overview, require_side
 
 router = APIRouter(dependencies=[Depends(auth.require_team)])
 ARM_ID = re.compile(r'arm-\d+')
@@ -27,6 +27,8 @@ def edit_overview(arm_id: str, ov: Overview):
     meta = json.loads(path.read_text(encoding='utf-8'))
     changes = ov.model_dump(exclude_unset=True)
     meta.update(changes)
+    if 'arm_side' in changes:
+        apply_names(meta)  # cephalic and basilic follow the arm side
     path.write_text(dump_meta(meta), encoding='utf-8')
     rebuild_catalog(site=storage.root())
     storage.audit('edit', arm_id, fields=sorted(changes))
@@ -68,6 +70,7 @@ async def upload_glb(
         ov = Overview.model_validate_json(overview)
     except ValidationError:
         raise HTTPException(422, 'Some overview fields are invalid.') from None
+    require_side(ov)
     data = await glb.read(glbcheck.MAX_BYTES + 1)
     try:
         glbcheck.validate(data)

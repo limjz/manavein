@@ -47,12 +47,13 @@ def wait(client, job_id, timeout=120):
 
 
 def gen(client, cid, headers=PASS, **body):
+    body.setdefault('overview', {'arm_side': 'left'})
     return client.post('/api/generate', json={'capture_id': cid, **body}, headers=headers)
 
 
 def test_mock_generate_end_to_end(client, fast_mock):
     cid = capture(client)
-    r = gen(client, cid, overview={'title': 'Arm 05: demo', 'difficulty': 'easy'})
+    r = gen(client, cid, overview={'title': 'Arm 05: demo', 'difficulty': 'easy', 'arm_side': 'left'})
     assert r.status_code == 200, r.text
     j = wait(client, r.json()['job_id'])
     assert j['state'] == 'done', j
@@ -65,6 +66,12 @@ def test_mock_generate_end_to_end(client, fast_mock):
 def test_generate_requires_passcode(client):
     cid = capture(client)
     assert gen(client, cid, headers={}).status_code == 401
+
+
+@pytest.mark.parametrize('overview', [{}, {'arm_side': 'unknown'}])
+def test_generate_requires_arm_side(client, overview):
+    r = gen(client, capture(client), overview=overview)
+    assert r.status_code == 422 and 'left or right' in r.json()['error']
 
 
 def test_failed_gate_refused(client):

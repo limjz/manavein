@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from manavein.importer import import_glb
 
 from . import auth, captures, providers, settings, storage
-from .schemas import GenerateRequest, Overview
+from .schemas import GenerateRequest, Overview, require_side
 
 log = logging.getLogger(__name__)
 router = APIRouter(dependencies=[Depends(auth.require_team)])
@@ -79,6 +79,7 @@ def import_with(glb, ov: Overview, **kw) -> str:
 
 @router.post('/api/generate', dependencies=[Depends(auth.rate_limit('generate', 3))])
 def generate(req: GenerateRequest):
+    require_side(req.overview)
     cap = captures.load(req.capture_id)
     s = settings.get()
     if req.real and req.confirm != 'GENERATE':

@@ -33,6 +33,7 @@ SERVED = {
 @asynccontextmanager
 async def lifespan(app):
     storage.seed_from_repo()
+    storage.backfill_from_repo()
     yield
 
 
