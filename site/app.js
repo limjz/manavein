@@ -1,5 +1,7 @@
 // ManaVein page logic. Routes: #catalog, #<arm-id>, #capture, #upload (last two: Lecturer mode).
 // User text always goes in with textContent. Every fetch goes through api(), which turns failures into messages.
+import { initQuiz } from './quiz.js';
+
 const app = { role: 'student', arm: null, pin: null, placing: false, veinOn: false, origTex: null, veinTex: null };
 const $ = (id) => document.getElementById(id);
 const PASS_KEY = 'manavein-pass';
@@ -80,7 +82,7 @@ $('pass-form').addEventListener('submit', async (e) => {
 });
 
 // ---------- overview fields (shared by capture, upload, edit) ----------
-function overviewFields(box, v = {}) {
+function overviewFields(box, v = {}, needSide = false) {
   box.replaceChildren();
   const f = el('div');
   f.style.display = 'grid';
@@ -114,7 +116,16 @@ function overviewFields(box, v = {}) {
   };
   const p = box.id + '-';
   const two = el('div', 'two');
-  two.append(select(p + 'side', 'Arm side', SIDE, v.arm_side || 'unknown'), select(p + 'diff', 'Difficulty', DIFF, v.difficulty || 'unrated'));
+  const side = needSide
+    ? select(p + 'side', 'Arm side *', { '': 'Choose…', left: SIDE.left, right: SIDE.right }, '')
+    : select(p + 'side', 'Arm side', SIDE, v.arm_side || 'unknown');
+  if (needSide) {
+    side.querySelector('select').setAttribute('aria-required', 'true');
+    const err = el('div', 'err');
+    err.id = p + 'side-err';
+    side.append(err);
+  }
+  two.append(side, select(p + 'diff', 'Difficulty', DIFF, v.difficulty || 'unrated'));
   f.append(
     input(p + 'title', 'Title', 'input', v.title, 120),
     input(p + 'desc', 'Description (what students should notice)', 'textarea', v.desc, 1000),
@@ -129,6 +140,12 @@ function overviewFields(box, v = {}) {
     arm_side: $(p + 'side').value,
     difficulty: $(p + 'diff').value,
   });
+}
+
+function sideChosen(box) {
+  const ok = $(box + '-side').value !== '';
+  $(box + '-side-err').textContent = ok ? '' : 'Choose the left or right arm.';
+  return ok;
 }
 
 // ---------- catalog ----------
@@ -188,6 +205,49 @@ function showSites(on) {
   document.querySelectorAll('.hs:not(.pin)').forEach((h) => h.classList.toggle('on', on && !h.dataset.missing));
   $('b-sites').setAttribute('aria-pressed', String(on));
 }
+let markSeq = 0;
+function addMark(cls, text, at) {
+  const m = el('div', 'mark ' + cls, text);
+  m.slot = 'hotspot-mark-' + ++markSeq; // unique, so model-viewer never reuses an old position
+  m.dataset.position = at.position.join(' ');
+  m.dataset.normal = at.normal.join(' ');
+  m.dataset.visibilityAttribute = 'visible';
+  mv.append(m);
+  return m;
+}
+function renderMarks(m) {
+  mv.querySelectorAll('.mark').forEach((x) => x.remove());
+  const known = m.arm_side === 'left' || m.arm_side === 'right';
+  // inner arm facing the viewer, elbow up: a left arm has its thumb side on the viewer's right
+  const thumb = m.arm_side === 'left' ? 'view_right' : 'view_left';
+  if (known && m.edges) {
+    const little = thumb === 'view_right' ? 'view_left' : 'view_right';
+    const out = (edge) => (edge === 'view_right' ? 'to-right' : 'to-left');
+    addMark('side ' + out(thumb), 'Thumb side', m.edges[thumb]);
+    addMark('side ' + out(little), 'Little-finger side', m.edges[little]);
+  }
+  $('s-side').textContent = known
+    ? `Thumb side ↔ little-finger side: the thumb side is on the ${m.arm_side === 'left' ? 'right' : 'left'} in the front view.`
+    : 'Arm side not recorded, so the thumb side is unknown.';
+  const toThumb = thumb === 'view_right' ? 'to-right' : 'to-left';
+  const toLittle = thumb === 'view_right' ? 'to-left' : 'to-right';
+  const lean = { median_cubital: 'to-up', cephalic: toThumb, basilic: toLittle, median_antebrachial: 'to-down' };
+  (m.vessels || []).forEach((v) => show(addMark('vein ' + lean[v.name], v.label, { position: v.anchor, normal: v.normal }), app.veinOn));
+  const list = $('s-veins');
+  list.replaceChildren();
+  if (!m.vein_segments) {
+    list.append(el('p', 'lockmsg', 'This arm was imported before veins were named.'));
+    return;
+  }
+  Object.entries(VEIN_NOTE).forEach(([name, note]) => {
+    const v = m.vessels.find((x) => x.name === name);
+    const r = el('div', 'site');
+    r.append(el('span', null, v ? note : `${note.split(':')[0]}: not identified on this arm.`));
+    if (!v) r.classList.add('muted');
+    list.append(r);
+  });
+  list.append(el('p', 'lockmsg', 'Names are estimated from position; confirm by palpation. Unclear traces stay unnamed.'));
+}
 async function setVeins(on) {
   try {
     const slot = mv.model.materials[0].pbrMetallicRoughness.baseColorTexture;
@@ -195,6 +255,7 @@ async function setVeins(on) {
     if (on && !app.veinTex) app.veinTex = await mv.createTexture(`models/${app.arm.id}/${app.arm.veinmap}`);
     slot.setTexture(on ? app.veinTex : app.origTex);
     app.veinOn = on;
+    mv.querySelectorAll('.mark.vein').forEach((x) => show(x, on));
     $('b-veins').setAttribute('aria-pressed', String(on));
     $('b-veins').title = on ? 'Hide vein map' : 'Show vein map';
   } catch {
@@ -226,7 +287,7 @@ function renderArm(m) {
   s.replaceChildren();
   m.sites.forEach((x) => {
     const r = el('div', 'site');
-    r.append(el('code', null, x.key), el('span', null, x.label), pill(x.verdict === 'good' ? 'p-ready' : x.verdict === 'avoid' ? 'p-none' : 'p-review', x.verdict));
+    r.append(el('code', null, x.key), el('span', null, x.label), pill(x.verdict === 'good' ? 'p-ready' : x.verdict === 'avoid' || x.verdict === 'last choice' ? 'p-none' : 'p-review', x.verdict));
     s.append(r);
   });
   (m.missing_sites || []).forEach((k) => {
@@ -234,6 +295,7 @@ function renderArm(m) {
     r.append(el('code', null, k), el('span', 'lockmsg', 'No traced vein in this band, so no site was placed.'));
     s.append(r);
   });
+  renderMarks(m);
   show($('b-edit'), app.role === 'lecturer');
   show($('b-del'), app.role === 'lecturer');
   if (app.role !== 'lecturer') closeEdit();
@@ -291,6 +353,7 @@ async function openArm(id) {
     return;
   }
   app.arm = m;
+  app.veinOn = false;
   'ABCD'.split('').forEach((k) => {
     const hs = document.querySelector(`[slot=hotspot-${k}]`);
     const sp = m.sites.find((x) => x.key === k);
@@ -310,6 +373,7 @@ async function openArm(id) {
   const src = `models/${id}/${m.model}`;
   if (mv.getAttribute('src') !== src) mv.setAttribute('src', src);
   renderArm(m);
+  quiz.load(m);
 }
 
 mv.addEventListener('load', () => {
@@ -336,17 +400,37 @@ function clearPin() {
   setFb();
 }
 $('b-clear').addEventListener('click', clearPin);
-const SITE_FB = {
-  A: ['good', 'A: good choice. ', 'Main vein in the inner-elbow area: central, straight and well supported. Confirm by palpation.'],
-  B: ['warn', 'B: acceptable second option. ', 'Right area, but closer to the side of the arm and harder to anchor.'],
-  C: ['warn', 'C: possible, not first choice. ', 'Mid forearm. Veins here roll more. Move up to the inner elbow if you can.'],
-  D: ['bad', 'D: avoid. ', 'Near the wrist: tendons and nerves lie close to the surface.'],
+const VEIN_NOTE = {
+  median_cubital: 'Median cubital: crosses the elbow, joins cephalic and basilic. First choice.',
+  cephalic: 'Cephalic: thumb side. Second choice.',
+  basilic: 'Basilic: little-finger side. Last resort.',
+  median_antebrachial: 'Median antebrachial: mid-forearm.',
 };
+const FOREARM_TEXT =
+  "Forearm veins are an acceptable alternative when antecubital veins aren't suitable. Usually smaller: anchor firmly, expect more discomfort.";
+const WRIST_TEXT =
+  'Avoid the palmar (inner) wrist: median nerve, tendons and radial artery lie close to the surface. The cephalic vein near the lateral wrist is linked with superficial radial nerve injury.';
+const ELBOW_FB = {
+  median_cubital: ['good', 'median cubital, first choice. ', 'Crosses the elbow and is usually well anchored. Confirm by palpation.'],
+  cephalic: ['warn', 'cephalic vein: acceptable second choice. ', 'Confirm by palpation.'],
+  basilic: [
+    'bad',
+    'basilic vein: last choice. ',
+    "Lies close to the brachial artery and median nerve; tends to roll. Use only if median cubital and cephalic aren't suitable.",
+  ],
+};
+function siteFeedback(key) {
+  if (key === 'C') return ['warn', 'C: forearm. ', FOREARM_TEXT];
+  if (key === 'D') return ['bad', 'D: avoid. ', WRIST_TEXT];
+  const site = app.arm.sites.find((x) => x.key === key);
+  const fb = ELBOW_FB[site && site.vessel];
+  return fb ? [fb[0], `${key}: ${fb[1]}`, fb[2]] : ['warn', `${key}: inner elbow, vein not named. `, 'Identify the vein by palpation first.'];
+}
 document.querySelectorAll('.hs').forEach((h) =>
   h.addEventListener('click', (e) => {
     e.stopPropagation();
-    const f = SITE_FB[h.slot.replace('hotspot-', '')];
-    if (f) setFb(...f);
+    const key = h.slot.replace('hotspot-', '');
+    if (app.arm && /^[A-D]$/.test(key)) setFb(...siteFeedback(key));
   }),
 );
 mv.addEventListener('click', (e) => {
@@ -376,21 +460,38 @@ mv.addEventListener('click', (e) => {
   (a.vein_points || []).forEach((v) => {
     best = Math.min(best, Math.hypot(v[0] - p.x, v[1] - p.y, v[2] - p.z));
   });
-  const mm = Math.round((best / L) * 250); // estimate: assumes a 25 cm elbow-to-wrist length
-  const onV = best < 0.025 * L;
-  const nearV = best < 0.06 * L;
-  const veinTxt = onV
-    ? ' Your pin is on a traced vein.'
-    : nearV
-      ? ` Your pin is about ${mm} mm (estimate) from the nearest traced vein: move onto the vein.`
-      : ` Your pin is not on a vein (about ${mm} mm away, estimate). Find the vein first.`;
+  // no millimetres: the model scale is not calibrated, so only three coarse results
+  const hitVein =
+    best < 0.025 * L
+      ? ['good', 'On the vein ✓']
+      : best < 0.06 * L
+        ? ['warn', 'Close, move toward the vein (!)']
+        : ['bad', 'Missed ✗'];
   let zone;
-  if (t < 0) zone = ['bad', 'Above the elbow line', 'Too close to the tourniquet. Move down to the inner elbow.'];
-  else if (t < 0.35) zone = ['good', 'Inner elbow: a standard site', 'Confirm the vein by palpation before inserting.'];
-  else if (t < 0.65) zone = ['warn', 'Forearm: possible, not first choice', 'Veins here roll more and are less anchored.'];
-  else zone = ['bad', 'Near the wrist: avoid', 'Tendons and nerves lie close to the surface.'];
-  const cls = zone[0] === 'good' && !onV ? 'warn' : zone[0];
-  setFb(cls, zone[1] + (onV ? '. ' : ' (missed the vein). '), zone[2] + veinTxt);
+  if (t < 0) zone = ['bad', 'Above the elbow line. Too close to the tourniquet: move down to the inner elbow.'];
+  else if (t < 0.35) zone = ['good', 'Inner elbow: a standard site. Confirm the vein by palpation before inserting.'];
+  else if (t < 0.65) zone = ['warn', FOREARM_TEXT];
+  else zone = ['bad', WRIST_TEXT];
+  const rank = ['good', 'warn', 'bad'];
+  const cls = rank[Math.max(rank.indexOf(hitVein[0]), rank.indexOf(zone[0]))];
+  setFb(cls, hitVein[1] + ' ', zone[1]);
+});
+
+// ---------- case quiz ----------
+const quiz = initQuiz({
+  mv,
+  el,
+  api,
+  show,
+  // before every case: nothing on the arm may give the answer away
+  clearArm() {
+    if (app.veinOn) setVeins(false);
+    showSites(false);
+    clearPin();
+    app.placing = false;
+    $('b-pin').setAttribute('aria-pressed', 'false');
+  },
+  frontView: () => $('b-front').click(),
 });
 
 // ---------- jobs ----------
@@ -403,6 +504,43 @@ async function followJob(jobId, progEl) {
     await sleep(2000);
   }
 }
+
+// ---------- tourniquet timer ----------
+const TQ_ON_S = 60;
+const TQ_WAIT_S = 120;
+const tq = { phase: 'off', end: 0, timer: null };
+function tqSet(phase, msg) {
+  tq.phase = phase;
+  tq.end = Date.now() + (phase === 'on' ? TQ_ON_S : TQ_WAIT_S) * 1000;
+  $('tq-msg').textContent = msg;
+  $('tq').classList.toggle('release', phase === 'wait');
+  show($('tq'), true);
+  show($('tq-again'), false);
+  if (!tq.timer) tq.timer = setInterval(tqTick, 250);
+  tqTick();
+}
+function tqStart() {
+  if (tq.phase === 'off' || tq.phase === 'ready') tqSet('on', 'Tourniquet on: take the photo now.');
+}
+function tqRelease(why) {
+  if (tq.phase === 'on') tqSet('wait', `${why} Release the tourniquet now. Wait about 2 minutes before reapplying.`);
+}
+function tqTick() {
+  const left = Math.max(0, Math.ceil((tq.end - Date.now()) / 1000));
+  $('tq-time').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  if (left) return;
+  if (tq.phase === 'on') {
+    tqRelease('Time is up.');
+    return;
+  }
+  clearInterval(tq.timer);
+  tq.timer = null;
+  tq.phase = 'ready';
+  $('tq-msg').textContent = 'The tourniquet may be reapplied if you need another photo.';
+  $('tq').classList.remove('release');
+  show($('tq-again'), true);
+}
+$('tq-again').addEventListener('click', tqStart);
 
 // ---------- capture wizard ----------
 const cap = { file: null, taps: [], captureId: null, readOverview: null };
@@ -435,7 +573,10 @@ $('cap-2').addEventListener('submit', (e) => {
   e.preventDefault();
   const all = [...document.querySelectorAll('#guide input')].every((c) => c.checked);
   $('guide-err').textContent = all ? '' : 'Tick every item before taking the photo.';
-  if (all) step(3);
+  if (all) {
+    tqStart();
+    step(3);
+  }
 });
 
 function onPhoto(f) {
@@ -445,6 +586,7 @@ function onPhoto(f) {
     return;
   }
   $('ph-err').textContent = '';
+  tqRelease('Photo taken.');
   cap.file = f;
   cap.taps = [];
   drawTaps();
@@ -573,7 +715,7 @@ $('cap-4').addEventListener('submit', async (e) => {
     const blob = await (await api(`/api/captures/${r.capture_id}/cutout.png`)).blob();
     $('cut-img').src = URL.createObjectURL(blob);
     $('cut-scores').textContent = `Vein signal ${r.scores.vein_signal} (gate 25) · sharpness ${r.scores.sharpness} · arm fills ${Math.round(r.scores.arm_fraction * 100)}% of the photo`;
-    cap.readOverview = overviewFields($('cap-fields'));
+    cap.readOverview = overviewFields($('cap-fields'), {}, true);
     step(5);
   } catch (err) {
     fb.className = 'fb bad';
@@ -585,6 +727,7 @@ $('cap-4').addEventListener('submit', async (e) => {
 });
 $('cap-5').addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (!sideChosen('cap-fields')) return;
   step(6);
   try {
     const c = await api('/api/credits');
@@ -626,6 +769,7 @@ $('upform').addEventListener('submit', async (e) => {
   $('u-err').textContent = '';
   $('u-file-err').textContent = !f ? 'Choose a .glb file.' : f.size > 50 * 1024 * 1024 ? 'The file is larger than 50 MB.' : '';
   if (!f || f.size > 50 * 1024 * 1024) return;
+  if (!sideChosen('up-fields')) return;
   if (!/^V-\d{3,}$/.test($('u-code').value.trim())) return ($('u-err').textContent = 'Use a volunteer code like V-006, not a name.');
   if (!$('u-by').value.trim()) return ($('u-err').textContent = 'Enter your initials.');
   if (!$('u-ok').checked) return ($('u-err').textContent = 'Confirm that consent has been signed.');
@@ -656,10 +800,12 @@ function route() {
   const h = location.hash.replace('#', '') || 'catalog';
   ['catalog', 'arm', 'capture', 'upload'].forEach((p) => show($('page-' + p), false));
   $('nav-cat').classList.toggle('on', h === 'catalog');
+  if (h !== 'capture') tqRelease('You left the capture page.');
   clearPin();
   app.placing = false;
   showSites(false);
   closeEdit();
+  quiz.close();
   if ((h === 'capture' || h === 'upload') && app.role !== 'lecturer') {
     location.hash = '#catalog';
     return;
@@ -669,7 +815,7 @@ function route() {
     resetCapture();
   } else if (h === 'upload') {
     show($('page-upload'), true);
-    readUpload = overviewFields($('up-fields'));
+    readUpload = overviewFields($('up-fields'), {}, true);
   } else if (/^arm-\d+$/.test(h)) {
     show($('page-arm'), true);
     openArm(h);

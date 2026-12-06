@@ -82,6 +82,80 @@ def bake(tex, uv, keep):
     return (tex*(1-lay[..., None])+np.array(VEIN_BGR, np.float32)*lay[..., None]).astype(np.uint8)
 
 
+def _to3d(R, x, y):
+    N, span = R['N'], R['span']
+    return [round(float((x+.5-N/2)/N*span+R['cx']), 4), round(float(R['cy']-(y+.5-N/2)/N*span), 4), round(float(R['z'][y, x]), 4)]
+
+
+def _unit(v):
+    return [round(float(c), 3) for c in v/np.linalg.norm(v)]
+
+
+def _surface(R, x, y):
+    return {'position': _to3d(R, x, y), 'normal': _unit(R['n'][y, x])}
+
+
+def _path(R, xs, ys, points=14):
+    """Ordered surface points down one segment, for drawing it as its own line. At a fork it keeps to one branch."""
+    rows = np.unique(ys)
+    out, prev = [], None
+    for y in rows[np.unique(np.linspace(0, len(rows)-1, min(points, len(rows))).round().astype(int))]:
+        at = xs[ys == y]
+        prev = at[np.argmin(np.abs(at - (np.median(at) if prev is None else prev)))]
+        out.append(_surface(R, int(prev), int(y)))
+    return out
+
+
+def arm_guides(R, row, length):
+    """Schematic positions around the elbow site, for teaching illustrations only: none of these come from the scan.
+    nerve and artery are keyed by the little-finger side of the view, mcv by the thumb side."""
+    mask = R['mask']
+    def line(rows, offs):
+        out = []
+        for y, off in zip(rows.astype(int), offs):
+            xs = np.where(mask[min(max(y, 0), R['N']-1)])[0]
+            if not len(xs): continue
+            x = int(round((xs.min()+xs.max())/2 + off*(xs.max()-xs.min())/2))
+            if mask[y, x]: out.append(_surface(R, x, int(y)))
+        return out
+    along = np.linspace(row-0.18*length, row+0.18*length, 9)
+    across = np.linspace(row-0.12*length, row+0.12*length, 9)  # top to bottom
+    sides = (('view_left', -1), ('view_right', 1))
+    return {'artery': {k: line(along, [s*0.2]*9) for k, s in sides},
+            'nerve': {k: line(along, [s*0.42]*9) for k, s in sides},
+            'mcv': {k: line(across, np.linspace(-s*0.35, s*0.45, 9)) for k, s in sides}}
+
+
+def vein_segments(R, lb, top, wrist):
+    """Position and direction of every traced segment, the input for naming veins.
+    off: -1 = viewer's left edge, +1 = right edge. band: 0 = elbow line, 1 = wrist line.
+    angle: degrees from vertical, positive when the lower end lies further to the viewer's right."""
+    mask = R['mask']
+    out = []
+    for i in range(1, int(lb.max())+1):
+        ys, xs = np.where(lb == i)
+        if not len(xs): continue
+        rows = [np.where(mask[y])[0] for y in ys]
+        off = np.mean([(x-(r.min()+r.max())/2)/max((r.max()-r.min())/2, 1) for x, r in zip(xs, rows)])
+        p = np.c_[xs, ys].astype(float); p -= p.mean(0)
+        v = np.linalg.eigh(p.T@p)[1][:, -1]
+        if v[1] < 0: v = -v
+        mid = np.argsort(ys, kind='stable')[len(ys)//2]
+        out.append(dict(id=i, path=_path(R, xs, ys), off=round(float(off), 2), band=round(float(np.mean(ys-top)/(wrist-top)), 2),
+                        angle=round(float(np.degrees(np.arctan2(v[0], v[1])))), length=int(len(xs)),
+                        anchor=_to3d(R, xs[mid], ys[mid]), normal=_unit(R['n'][ys[mid], xs[mid]])))
+    return out
+
+
+def arm_edges(R, top, wrist):
+    """Surface points just inside the arm outline on the lower forearm, where the thumb / little-finger markers sit."""
+    y = top+int(0.68*(wrist-top))  # between sites C and D, so the labels do not cover them
+    xs = np.where(R['mask'][y])[0]
+    inset = max(1, len(xs)//20)
+    return {k: {'position': _to3d(R, x, y), 'normal': _unit(R['n'][y, x])}
+            for k, x in (('view_left', xs[inset]), ('view_right', xs[-1-inset]))}
+
+
 def auto_sites(R, sk):
     """Sites A-D, elbow/wrist lines and ~400 vein points (plan step 7 / appendix A.6). Never invents a site."""
     mask, zb, nrm, front, span, cx, cy, N = (R[k] for k in ('mask', 'z', 'n', 'img', 'span', 'cx', 'cy', 'N'))
@@ -124,7 +198,7 @@ def auto_sites(R, sk):
     dd = pick(0.78, 0.95, rel - 0.5*off)
     if dd: out['D'] = dd
 
-    def to3d(x, y): return [round((x+.5-N/2)/N*span+cx, 4), round(cy-(y+.5-N/2)/N*span, 4), round(float(zb[y, x]), 4)]
+    def to3d(x, y): return _to3d(R, x, y)
     sites = {}
     dbg = front.copy(); dbg[cv2.dilate(sk.astype(np.uint8), np.ones((5, 5))) > 0] = VEIN_BGR
     for k, (x, y, _) in out.items():
@@ -135,4 +209,7 @@ def auto_sites(R, sk):
     sel = np.arange(0, len(xs), max(1, len(xs)//400))
     return dict(sites=sites, missing=[k for k in 'ABCD' if k not in sites],
                 veins=[to3d(xs[i], ys[i]) for i in sel],
-                elbowY=to3d(0, top)[1], wristY=to3d(0, wrist)[1], debug=dbg)
+                elbowY=to3d(0, top)[1], wristY=to3d(0, wrist)[1], debug=dbg,
+                site_segment={k: int(c) for k, (_, _, c) in out.items()},
+                segments=vein_segments(R, lb, int(top), int(wrist)), edges=arm_edges(R, int(top), int(wrist)),
+                guides=arm_guides(R, int(out['A'][1]), int(wrist-top)) if 'A' in out else None)

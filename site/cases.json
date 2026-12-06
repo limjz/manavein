@@ -1,0 +1,224 @@
+[
+ {
+  "id": 1,
+  "question": "The median cubital vein is not visible or palpable after tourniquet and fist. What next?",
+  "options": [
+   "Go to the basilic vein: it is on the inner side and often large",
+   "Try the cephalic vein; use the basilic only as a last resort",
+   "Go straight to a foot vein",
+   "Probe where the median cubital usually lies"
+  ],
+  "correct": 1,
+  "explanation": "Cephalic next, basilic only as a last resort. Order: antecubital veins, then hand veins, then foot veins (last resort, higher complication risk).",
+  "highlight": [
+   {
+    "target": "mcv",
+    "label": "Median cubital: not found",
+    "color": "grey"
+   },
+   {
+    "target": "cephalic",
+    "label": "Cephalic: next choice",
+    "color": "green"
+   },
+   {
+    "target": "basilic",
+    "label": "Basilic: last resort (danger)",
+    "color": "red"
+   },
+   {
+    "target": "artery",
+    "label": "Danger zone: brachial artery",
+    "color": "red"
+   },
+   {
+    "target": "nerve",
+    "label": "Danger zone: median nerve",
+    "color": "yellow"
+   }
+  ]
+ },
+ {
+  "id": 2,
+  "question": "On this {side} arm the patient has had a mastectomy with axillary node removal (or has an AV fistula). The {other} arm is normal. Which arm do you use?",
+  "options": [
+   "This {side} arm, with a looser tourniquet",
+   "The {other} arm",
+   "Either arm"
+  ],
+  "correct": 1,
+  "explanation": "Use the {other} arm. The affected side carries a risk of lymphoedema and inaccurate results.",
+  "highlight": [
+   {
+    "target": "cross",
+    "label": ""
+   },
+   {
+    "target": "banner",
+    "label": "Do not use this arm. Use the {other} arm."
+   }
+  ]
+ },
+ {
+  "id": 3,
+  "question": "An IV drip or blood transfusion is running in this {side} arm. What do you do?",
+  "options": [
+   "Draw just above the IV site",
+   "Draw from the IV site itself",
+   "Use the other arm"
+  ],
+  "correct": 2,
+  "explanation": "Use the other arm. IV fluid dilutes the sample and can cause haemolysis, giving wrong results.",
+  "highlight": [
+   {
+    "target": "iv",
+    "label": "IV site: do not draw here",
+    "color": "red"
+   },
+   {
+    "target": "banner",
+    "label": "Use the {other} arm."
+   }
+  ]
+ },
+ {
+  "id": 4,
+  "question": "As the needle goes in, the patient feels a sharp, electric pain down the arm. What do you do?",
+  "options": [
+   "Continue and finish quickly",
+   "Redirect the needle slightly",
+   "Stop and remove the needle"
+  ],
+  "correct": 2,
+  "explanation": "Stop now: release the tourniquet, remove the needle, apply pressure, document and report (possible nerve injury).",
+  "highlight": [
+   {
+    "target": "nerve",
+    "label": "Nerve beneath the vein",
+    "color": "yellow",
+    "style": "pulse"
+   },
+   {
+    "target": "puncture",
+    "label": "Puncture point",
+    "color": "blue"
+   }
+  ]
+ },
+ {
+  "id": 5,
+  "question": "Bright red blood spurts and fills the tube very fast. What do you do?",
+  "options": [
+   "Fill the remaining tubes while it flows well",
+   "Remove the needle and apply firm pressure for at least 5 minutes",
+   "Loosen the tourniquet and carry on"
+  ],
+  "correct": 1,
+  "explanation": "Suspected arterial puncture: remove the needle, apply firm pressure for at least 5 minutes (longer on anticoagulants), check the distal pulse and report.",
+  "highlight": [
+   {
+    "target": "artery",
+    "label": "Brachial artery",
+    "color": "red",
+    "style": "pulse"
+   },
+   {
+    "target": "puncture",
+    "label": "Puncture point",
+    "color": "blue"
+   }
+  ]
+ },
+ {
+  "id": 6,
+  "question": "Swelling appears around the needle during the draw. What do you do?",
+  "options": [
+   "Release the tourniquet, remove the needle, apply pressure and choose another site",
+   "Push the needle deeper",
+   "Finish the draw, then apply pressure"
+  ],
+  "correct": 0,
+  "explanation": "Haematoma: release the tourniquet, remove the needle, apply pressure. Choose another site, never at or near a haematoma.",
+  "highlight": [
+   {
+    "target": "swelling",
+    "label": "Haematoma at the puncture site",
+    "color": "purple",
+    "style": "pulse"
+   }
+  ]
+ },
+ {
+  "id": 7,
+  "question": "The patient turns pale, sweaty and dizzy and starts to faint. What do you do?",
+  "options": [
+   "Finish the tube first",
+   "Help the patient stand and walk to fresh air",
+   "Stop, remove the needle, apply pressure and keep the patient lying down or head low"
+  ],
+  "correct": 2,
+  "explanation": "Vasovagal syncope: stop, release the tourniquet, remove the needle, apply pressure, keep the patient safe (lying or head down, never standing), call for help and monitor.",
+  "highlight": [
+   {
+    "target": "dim",
+    "label": ""
+   },
+   {
+    "target": "banner",
+    "label": "Patient fainting: stop, keep them safe, call for help."
+   }
+  ]
+ },
+ {
+  "id": 8,
+  "question": "The needle is in but no blood flows. What do you do?",
+  "options": [
+   "Probe in several directions until blood appears",
+   "Adjust gently: depth, angle, tourniquet, try another tube",
+   "Tighten the tourniquet and wait several minutes"
+  ],
+  "correct": 1,
+  "explanation": "Move the needle slightly forward (not yet in the lumen) or back (too deep); adjust the angle (bevel against the vein wall); loosen the tourniquet; try another tube (no vacuum); re-anchor a rolling vein. Do not probe blindly; after 2 failed attempts ask a colleague.",
+  "highlight": [
+   {
+    "target": "depth",
+    "label": ""
+   }
+  ]
+ },
+ {
+  "id": 9,
+  "question": "The arm has oedema, scars or burns at the site. Do you use it?",
+  "options": [
+   "Yes, press the fluid away first",
+   "Yes, through the scar so it hurts less",
+   "No, avoid the affected area"
+  ],
+  "correct": 2,
+  "explanation": "Avoid it. Oedema fluid dilutes the sample and hides veins; scar tissue makes puncture difficult.",
+  "highlight": [
+   {
+    "target": "area",
+    "label": "Affected area: avoid",
+    "color": "red"
+   }
+  ]
+ },
+ {
+  "id": 10,
+  "question": "Technique check: which is correct?",
+  "options": [
+   "45–60°, bevel down, tourniquet on for up to 3 minutes",
+   "15–30°, bevel up, tourniquet 7.5–10 cm above the site for no more than 1 minute",
+   "5°, bevel up, tourniquet directly over the site"
+  ],
+  "correct": 1,
+  "explanation": "15–30°, bevel up; tourniquet 7.5–10 cm above the site, no more than 1 minute; arm extended straight from shoulder to wrist; fill tubes completely, invert 8–10 times, check the tube expiry date.",
+  "highlight": [
+   {
+    "target": "angle",
+    "label": ""
+   }
+  ]
+ }
+]
