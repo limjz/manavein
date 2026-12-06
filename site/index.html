@@ -231,6 +231,8 @@ dialog.cam{max-width:720px}
 .mark.side{transition:opacity .6s}.mark.side.gone{opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
 .tq{position:sticky;top:0;z-index:5;max-width:760px;margin-bottom:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--warn-bg);border:1px solid var(--warn);border-radius:10px;padding:10px 14px}
 .tq p{margin:0;flex:1;font-weight:700}
+.tq-close{border:0;background:none;font-size:1.5rem;line-height:1;padding:4px 8px;cursor:pointer;color:inherit;border-radius:6px}
+.tq-close:hover{background:rgba(0,0,0,.08)}
 .tq b{font:700 1.4rem var(--body);font-variant-numeric:tabular-nums}
 .tq.release{background:var(--bad-bg);border-color:var(--bad)}
 @media (max-width:560px){.mark{font-size:.66rem;padding:1px 4px}}
@@ -377,7 +379,7 @@ dialog.cam{max-width:720px}
       <p class="hint hidden" id="hint"></p>
     </figure>
   </div>
-  <section class="casebank" aria-labelledby="cb-title">
+  <section class="casebank lect hidden" aria-labelledby="cb-title">
     <div class="cbhead"><h2 id="cb-title">Quiz cases</h2><button class="btn primary hidden" type="button" id="cb-new">New case</button></div>
     <div class="err" id="cb-err"></div>
     <form class="form hidden" id="cb-form" novalidate>
@@ -398,7 +400,7 @@ dialog.cam{max-width:720px}
 <section id="page-capture" class="hidden wiz">
   <a class="back" href="#catalog">&larr; Back to catalog</a>
   <div class="head"><div><h1>Capture</h1></div></div>
-  <div class="tq hidden" id="tq"><p id="tq-msg" role="status"></p><b id="tq-time" aria-hidden="true"></b><button class="btn hidden" type="button" id="tq-again">Tourniquet on again: start 60 s</button></div>
+  <div class="tq hidden" id="tq"><p id="tq-msg" role="status"></p><b id="tq-time" aria-hidden="true"></b><button class="btn hidden" type="button" id="tq-again">Tourniquet on again: start 60 s</button><button class="tq-close" type="button" id="tq-close" aria-label="Close timer">×</button></div>
   <form class="form" id="cap-1" novalidate>
     <div class="step-head">Step 1 of 6 · Consent</div>
     <p class="req-note"><span class="req">*</span> Required</p>

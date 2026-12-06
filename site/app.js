@@ -597,6 +597,12 @@ function tqTick() {
   show($('tq-again'), true);
 }
 $('tq-again').addEventListener('click', tqStart);
+$('tq-close').addEventListener('click', () => {
+  clearInterval(tq.timer);
+  tq.timer = null;
+  tq.phase = 'off';
+  show($('tq'), false);
+});
 
 // ---------- capture wizard ----------
 const cap = { file: null, taps: [], captureId: null, readOverview: null };
