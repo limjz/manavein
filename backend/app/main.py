@@ -4,7 +4,7 @@ import logging
 import re
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -75,10 +75,13 @@ def auth_check():
 
 
 @app.get('/catalog.json')
-def catalog():
+def catalog(request: Request):
     # ponytail: re-reads every meta.json per request; fine for a few dozen arms
     arms = rebuild_catalog(site=storage.root())
-    return JSONResponse({'arms': [a for a in arms if a.get('status') != 'review']})
+    # 'review' arms (< 5 traced segments, model may be rotated) are shown to lecturers only, to check or delete
+    if not auth.is_team(request):
+        arms = [a for a in arms if a.get('status') != 'review']
+    return JSONResponse({'arms': arms})
 
 
 @app.get('/models/{arm_id}/{name}')
