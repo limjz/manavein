@@ -1,5 +1,7 @@
 import json
 
+from conftest import PASS
+
 from backend.app import storage
 
 TARGETS = {
@@ -63,3 +65,55 @@ def test_backfill_leaves_deleted_arm_deleted(client):
     shutil.rmtree(storage.models_dir() / 'arm-04')
     storage.backfill_from_repo()
     assert not (storage.models_dir() / 'arm-04').exists()
+
+
+NEW = {
+    'question': 'Which vein is the first choice?',
+    'options': ['Basilic', 'Median cubital'],
+    'correct': 1,
+    'explanation': 'Median cubital.',
+}
+
+
+def test_lecturer_adds_edits_deletes_case(client):
+    r = client.post('/api/cases', json=NEW, headers=PASS)
+    assert r.status_code == 201 and r.json()['id'] == 11
+    assert client.get('/cases.json').json()[-1]['question'] == NEW['question']
+    r = client.put('/api/cases/11', json={**NEW, 'question': 'Which vein first, then?'}, headers=PASS)
+    assert r.status_code == 200 and client.get('/cases.json').json()[-1]['question'] == 'Which vein first, then?'
+    assert client.delete('/api/cases/11', headers=PASS).status_code == 204
+    assert len(client.get('/cases.json').json()) == 10
+
+
+def test_edit_keeps_highlight(client):
+    first = client.get('/cases.json').json()[0]
+    body = {k: first[k] for k in ('question', 'options', 'correct', 'explanation', 'highlight')}
+    assert client.put('/api/cases/1', json={**body, 'explanation': 'Edited.'}, headers=PASS).status_code == 200
+    again = client.get('/cases.json').json()[0]
+    assert again['explanation'] == 'Edited.' and again['highlight'] == first['highlight']
+
+
+def test_students_cannot_change_cases(client):
+    assert client.post('/api/cases', json=NEW).status_code == 401
+    assert client.put('/api/cases/1', json=NEW).status_code == 401
+    assert client.delete('/api/cases/1').status_code == 401
+    assert client.post('/api/cases', json=NEW, headers={'X-Team-Passcode': 'wrong'}).status_code == 401
+    assert len(client.get('/cases.json').json()) == 10
+
+
+def test_bad_cases_refused(client):
+    for bad in (
+        {**NEW, 'correct': 2},
+        {**NEW, 'options': ['Only one']},
+        {**NEW, 'options': ['', 'x']},
+        {**NEW, 'extra': 1},
+        {**NEW, 'highlight': [{'target': 'script'}]},
+    ):
+        assert client.post('/api/cases', json=bad, headers=PASS).status_code == 422
+    assert client.put('/api/cases/999', json=NEW, headers=PASS).status_code == 404
+
+
+def test_case_can_belong_to_one_arm(client):
+    r = client.post('/api/cases', json={**NEW, 'arm': 'arm-04'}, headers=PASS)
+    assert r.status_code == 201 and client.get('/cases.json').json()[-1]['arm'] == 'arm-04'
+    assert client.post('/api/cases', json={**NEW, 'arm': '../x'}, headers=PASS).status_code == 422

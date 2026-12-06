@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from manavein.importer import rebuild_catalog
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import arms, auth, captures, jobs, storage
+from . import arms, auth, captures, cases, jobs, storage
 
 log = logging.getLogger('manavein')
 logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(name)s: %(message)s')
@@ -92,4 +92,6 @@ def model_file(arm_id: str, name: str):
 app.include_router(captures.router)
 app.include_router(jobs.router)
 app.include_router(arms.router)
+app.include_router(cases.public)
+app.include_router(cases.router)
 app.mount('/', StaticFiles(directory=storage.REPO / 'site', html=True), name='site')

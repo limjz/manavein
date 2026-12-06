@@ -1,6 +1,7 @@
 // ManaVein page logic. Routes: #catalog, #<arm-id>, #capture, #upload (last two: Lecturer mode).
 // User text always goes in with textContent. Every fetch goes through api(), which turns failures into messages.
 import { initQuiz } from './quiz.js';
+import { initCaseBank } from './casebank.js';
 
 const app = { role: 'student', arm: null, pin: null, placing: false, veinOn: false, origTex: null, veinTex: null };
 const $ = (id) => document.getElementById(id);
@@ -49,6 +50,7 @@ function setRole(r) {
   const h = location.hash;
   if (r === 'student' && (h === '#capture' || h === '#upload')) location.hash = '#catalog';
   else if (app.arm) renderArm(app.arm);
+  caseBank.render();
 }
 $('r-stu').addEventListener('click', () => setRole('student'));
 $('r-lec').addEventListener('click', () => {
@@ -377,6 +379,7 @@ async function openArm(id) {
   if (mv.getAttribute('src') !== src) mv.setAttribute('src', src);
   renderArm(m);
   quiz.load(m);
+  caseBank.load(m.id);
   markNoData();
   if (app.lesson) {
     app.lesson = false;
@@ -553,6 +556,8 @@ async function followJob(jobId, progEl) {
     await sleep(2000);
   }
 }
+
+const caseBank = initCaseBank({ api, el, show, $, isLecturer: () => app.role === 'lecturer' });
 
 // ---------- tourniquet timer ----------
 const TQ_ON_S = 60;

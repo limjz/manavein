@@ -244,7 +244,8 @@ export function initQuiz({ mv, el, api, show, clearArm, frontView }) {
   $('q-start').addEventListener('click', async () => {
     if (!q.arm) return;
     try {
-      q.cases = q.cases || (await api('cases.json'));
+      // fresh: lecturers may have edited them. Shared cases plus this arm's own.
+      q.cases = (await api('cases.json')).filter((c) => !c.arm || c.arm === q.arm.id);
     } catch (e) {
       $('q-intro').textContent = e.message;
       show($('q-intro'), true);
